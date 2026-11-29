@@ -6,6 +6,8 @@ import com.zapi.backend.statistics.dto.BestDaysDTO;
 import com.zapi.backend.statistics.dto.CategoryRevenueDTO;
 import com.zapi.backend.statistics.dto.DailySalesDTO;
 import com.zapi.backend.statistics.dto.DateRangeAnalysisDTO;
+import com.zapi.backend.statistics.dto.PeriodDates;
+import com.zapi.backend.statistics.dto.RestockCandidateDTO;
 import com.zapi.backend.statistics.dto.RevenueResponse;
 import com.zapi.backend.statistics.dto.SaleStatusCountDTO;
 import com.zapi.backend.statistics.dto.StatisticsPeriod;
@@ -17,6 +19,7 @@ import com.zapi.backend.sales.Sale;
 import com.zapi.backend.sales.SaleItem;
 import com.zapi.backend.sales.SaleStatus;
 import com.zapi.backend.shared.exception.ApiException;
+import com.zapi.backend.products.Product;
 import com.zapi.backend.products.ProductRepository;
 import com.zapi.backend.sales.SaleItemRepository;
 import com.zapi.backend.sales.SaleRepository;
@@ -29,6 +32,8 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -337,6 +342,55 @@ public class StatisticsService {
         }
 
         return new BestDaysDTO(bestRevenue, bestSales, bestUnits);
+    }
+
+    // =====================================================================
+    // 8. DATOS DE USO INTERNO (módulo ai). No cambian ningún endpoint existente.
+    // =====================================================================
+
+    /** Fechas que abarca el período (ambas inclusive), para mostrarlas junto al análisis. */
+    public PeriodDates getPeriodDates(StatisticsPeriod period) {
+        DateRange range = rangeFor(period);
+        return new PeriodDates(range.start(), range.end().minusDays(1));
+    }
+
+    /** Umbral de "stock bajo" configurado (LOW_STOCK_THRESHOLD). */
+    public int getLowStockThreshold() {
+        return lowStockThreshold;
+    }
+
+    /**
+     * Productos activos con stock bajo o agotado (stock menor o igual al umbral), con las unidades
+     * vendidas de cada uno en el período. Ordenados por lo más urgente de reponer: más vendidos primero
+     * y, ante un empate, el de menor stock. Se devuelven como máximo "limit" productos.
+     */
+    public List<RestockCandidateDTO> getRestockCandidates(StatisticsPeriod period, int limit) {
+        List<Product> lowStock = productRepository.findByIsActiveTrueAndStockLessThanEqual(lowStockThreshold);
+        if (lowStock.isEmpty()) {
+            return List.of();
+        }
+
+        DateRange range = rangeFor(period);
+        Map<Integer, Long> unitsByProduct = new HashMap<>();
+        for (Object[] row : saleItemRepository.sumUnitsByProduct(
+                SaleStatus.PAID,
+                businessTime.startOfDayUtc(range.start()),
+                businessTime.startOfDayUtc(range.end()),
+                lowStock.stream().map(Product::getId).toList())) {
+            unitsByProduct.put((Integer) row[0], ((Number) row[1]).longValue());
+        }
+
+        return lowStock.stream()
+                .map(product -> new RestockCandidateDTO(
+                        product.getName(),
+                        product.getCategory(),
+                        product.getStock(),
+                        unitsByProduct.getOrDefault(product.getId(), 0L)))
+                .sorted(Comparator.comparingLong(RestockCandidateDTO::unitsSoldInPeriod).reversed()
+                        .thenComparingInt(RestockCandidateDTO::stock)
+                        .thenComparing(RestockCandidateDTO::name))
+                .limit(limit)
+                .toList();
     }
 
     // =====================================================================

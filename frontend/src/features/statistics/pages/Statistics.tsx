@@ -8,6 +8,7 @@ import CategoriesChart from "../components/CategoriesChart"
 import SaleStatusChart from "../components/SaleStatusChart"
 import StockChart from "../components/StockOverview"
 import DateAnalysis from "../components/DateAnalysis"
+import AiInsightsCard from "../../ai/components/AiInsightsCard"
 
 import AdminHeader from "../../../shared/components/AdminHeader"
 import { ErrorModal } from "../../../shared/components/feedback/ErrorModal"
@@ -48,6 +49,9 @@ export const Statistics = () => {
                     value={period}
                     onChange={setPeriod}
                 />
+
+                {/* Análisis con IA: solo se consulta al tocar el botón, con el período elegido */}
+                <AiInsightsCard period={period} />
 
                 {/* Indicadores principales */}
                 <SummaryCards data={data.summary} loading={loading} />

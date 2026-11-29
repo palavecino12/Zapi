@@ -68,4 +68,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     long countByIsActiveTrueAndStockBetween(Integer min, Integer max);
 
     long countByIsActiveTrueAndStockGreaterThan(Integer stock);
+
+    // Productos activos con stock menor o igual al indicado (stock bajo o agotado). Lo usa StatisticsService.
+    List<Product> findByIsActiveTrueAndStockLessThanEqual(Integer stock);
 }

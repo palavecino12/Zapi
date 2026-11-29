@@ -30,28 +30,36 @@ backend-java/
 └── src/
     ├── main/java/com/zapi/backend/
     │   ├── BackendJavaApplication   Punto de entrada (main) + zona horaria UTC
-    │   ├── config/                  Configuración
-    │   │   ├── AppProperties        Propiedades "zapi.*" tipadas (URLs, JWT, Mercado Pago...)
-    │   │   ├── SecurityConfig       Qué rutas son públicas / con login / solo ADMIN, CORS y BCrypt
-    │   │   ├── DatabaseConfig       Acepta DATABASE_URL con formato Prisma o JDBC
-    │   │   ├── TimeConfig           Bean Clock (reloj) para poder fijar la hora en los tests
-    │   │   └── CreateAdminRunner    Comando para crear un ADMIN desde la terminal
-    │   ├── controller/              Capa HTTP: recibe peticiones y devuelve JSON
-    │   ├── service/                 Lógica de negocio
-    │   ├── repository/              Acceso a la base (interfaces de Spring Data JPA)
-    │   ├── entity/                  Clases mapeadas a las tablas (Product, Sale, SaleItem, Payment, User)
-    │   ├── dto/                     Objetos de entrada/salida de la API (records)
-    │   │   ├── product/ auth/ sale/ statistics/ common/
-    │   ├── exception/               ApiException + GlobalExceptionHandler
-    │   ├── security/                JwtService, JwtAuthenticationFilter, respuestas 401/403
-    │   └── integration/mercadopago/ Cliente HTTP y DTOs de Mercado Pago
+    │   ├── shared/                  Lo que usan varios módulos
+    │   │   ├── config/              AppProperties, SecurityConfig (rutas y roles, CORS, BCrypt),
+    │   │   │                        DatabaseConfig (DATABASE_URL Prisma o JDBC), TimeConfig (Clock)
+    │   │   ├── security/            JwtService, JwtAuthenticationFilter, respuestas 401/403
+    │   │   ├── exception/           ApiException + GlobalExceptionHandler
+    │   │   ├── dto/                 MessageResponse
+    │   │   └── time/                BusinessTime (fechas en hora de Argentina)
+    │   ├── auth/                    AuthController, AuthService, dto/
+    │   ├── users/                   User, Role, UserRepository, CreateAdminRunner
+    │   ├── products/                ProductController, ProductService, ProductRepository, Product, dto/
+    │   ├── stock/                   StockController, StockService, dto/
+    │   ├── sales/                   SaleController, SaleService, Sale, SaleItem, SaleStatus, repositorios, dto/
+    │   ├── payments/                PaymentController, PaymentService, Payment, PaymentRepository,
+    │   │                            mercadopago/ (cliente HTTP y DTOs de Mercado Pago)
+    │   ├── statistics/              StatisticsController, StatisticsService, dto/
+    │   └── ai/                      AiController, AiInsightsService, GeminiClient, AiProperties, dto/
     ├── main/resources/
     │   ├── application.properties          Configuración común (lee variables de entorno)
     │   ├── application-dev.properties      Perfil desarrollo (muestra SQL)
     │   ├── application-prod.properties     Perfil producción
-    │   └── application-create-admin.properties  Perfil para crear administradores
+    │   ├── application-create-admin.properties  Perfil para crear administradores
+    │   └── prompts/statistics-insights.md      Instrucciones (en español) para Gemini
     └── test/                        Tests + modo demo (H2 con datos de ejemplo)
 ```
+
+**Organización por módulo (dominio).** Cada carpeta agrupa todo lo de una funcionalidad: su controller,
+su service, su repositorio, sus entidades y sus DTOs. Así, para entender o cambiar "ventas" se mira solo
+`sales/`. Las capas (controller → service → repository) siguen existiendo dentro de cada módulo, y lo
+transversal (seguridad, configuración, errores, fechas) vive en `shared/`. Los módulos se usan entre sí
+a través de sus services y repositorios públicos (por ejemplo, `ai` usa `StatisticsService`).
 
 ## A.3 Las capas y cómo se relacionan
 
@@ -177,11 +185,11 @@ El token es **compatible** con el de Node: un token emitido por un backend sirve
 
 | Archivo | Responsabilidad |
 |---|---|
-| `controller/ProductController` | Rutas `/api/products` (listar, buscar, crear, editar, ocultar, restaurar, borrar). |
-| `service/ProductService` | Reglas: el cliente solo ve productos activos con stock, el código no puede repetirse y ocultar es un borrado lógico. |
-| `repository/ProductRepository` | Consultas derivadas (`findByCodeAndIsActiveTrue`...) y `UPDATE` de stock. |
-| `entity/Product` | Tabla `Product`. |
-| `dto/product/*`, `dto/ProductUpdateDTO` | Entradas (`CreateProductRequest`, `ProductUpdateDTO`) y salidas (`ProductResponse`, `ProductOperationResponse`). |
+| `products/ProductController` | Rutas `/api/products` (listar, buscar, crear, editar, ocultar, restaurar, borrar). |
+| `products/ProductService` | Reglas: el cliente solo ve productos activos con stock, el código no puede repetirse y ocultar es un borrado lógico. |
+| `products/ProductRepository` | Consultas derivadas (`findByCodeAndIsActiveTrue`...) y `UPDATE` de stock. |
+| `products/Product` | Tabla `Product`. |
+| `products/dto/*`, `products/dto/ProductUpdateDTO` | Entradas (`CreateProductRequest`, `ProductUpdateDTO`) y salidas (`ProductResponse`, `ProductOperationResponse`). |
 
 Reglas: **ocultar** (`PATCH /{code}`) pone `isActive = false`. El producto desaparece para el cliente pero conserva su historial de ventas. **Restaurar** lo vuelve a activar. Borrar definitivamente (`DELETE /{id}`) solo se permite si el producto nunca se vendió.
 
@@ -189,9 +197,9 @@ Reglas: **ocultar** (`PATCH /{code}`) pone `isActive = false`. El producto desap
 
 | Archivo | Responsabilidad |
 |---|---|
-| `controller/StockController` | `PATCH /api/products/{code}/stock` y `POST /api/products/review-stock`. |
-| `service/StockService` | Sumar stock (solo a productos activos) y revisar el stock físico. |
-| `repository/ProductRepository.incrementStock` | `UPDATE ... SET stock = stock + :quantity` atómico. |
+| `stock/StockController` | `PATCH /api/products/{code}/stock` y `POST /api/products/review-stock`. |
+| `stock/StockService` | Sumar stock (solo a productos activos) y revisar el stock físico. |
+| `products/ProductRepository.incrementStock` | `UPDATE ... SET stock = stock + :quantity` atómico. |
 
 **Revisión de stock físico:** el administrador cuenta la mercadería y envía `{ code, physicalStock }` por producto. Para cada uno se calcula `difference = |físico − sistema|` y el estado: `correct` (coincide), `missing` (falta) o `surplus` (sobra). Después se reemplaza el stock por el físico. Todo ocurre en **una transacción**, así que si un código no existe no se modifica ningún producto.
 
@@ -199,10 +207,10 @@ Reglas: **ocultar** (`PATCH /{code}`) pone `isActive = false`. El producto desap
 
 | Archivo | Responsabilidad |
 |---|---|
-| `controller/SaleController` | `POST /api/sales/checkout`, `GET /api/sales/history`, `GET /api/sales/statistics`. |
-| `service/SaleService` | Crear la venta PENDING y la preferencia de Mercado Pago. Armar el historial. |
-| `entity/Sale`, `entity/SaleItem`, `entity/SaleStatus` | Venta, items y estados. |
-| `repository/SaleRepository` | Consultas con `JOIN FETCH` (historial y estadísticas). |
+| `sales/SaleController` | `POST /api/sales/checkout`, `GET /api/sales/history`, `GET /api/sales/statistics`. |
+| `sales/SaleService` | Crear la venta PENDING y la preferencia de Mercado Pago. Armar el historial. |
+| `sales/Sale`, `sales/SaleItem`, `sales/SaleStatus` | Venta, items y estados. |
+| `sales/SaleRepository` | Consultas con `JOIN FETCH` (historial y estadísticas). |
 
 Flujo del checkout:
 
@@ -222,11 +230,11 @@ El stock **no** se descuenta en el checkout. Se descuenta en el webhook, cuando 
 
 | Archivo | Responsabilidad |
 |---|---|
-| `integration/mercadopago/MercadoPagoClient` | `POST /checkout/preferences` y `GET /v1/payments/{id}` con `Authorization: Bearer MP_ACCESS_TOKEN`. |
-| `integration/mercadopago/MercadoPagoDtos` | Records con los campos de Mercado Pago (`init_point`, `external_reference`, `transaction_amount`...). |
-| `controller/PaymentController` | `POST /api/payments/webhook`: extrae `data.id` y **siempre** responde 200. |
-| `service/PaymentService` | Confirma el pago. |
-| `entity/Payment`, `repository/PaymentRepository` | Registro del pago confirmado. |
+| `payments/mercadopago/MercadoPagoClient` | `POST /checkout/preferences` y `GET /v1/payments/{id}` con `Authorization: Bearer MP_ACCESS_TOKEN`. |
+| `payments/mercadopago/MercadoPagoDtos` | Records con los campos de Mercado Pago (`init_point`, `external_reference`, `transaction_amount`...). |
+| `payments/PaymentController` | `POST /api/payments/webhook`: extrae `data.id` y **siempre** responde 200. |
+| `payments/PaymentService` | Confirma el pago. |
+| `payments/Payment`, `payments/PaymentRepository` | Registro del pago confirmado. |
 
 Flujo del webhook (`PaymentService.processPayment`):
 
@@ -259,13 +267,13 @@ Mercado Pago ──POST /api/payments/webhook { type: "payment", data: { id } }�
 
 | Archivo | Responsabilidad |
 |---|---|
-| `controller/StatisticsController` | 9 endpoints `GET /api/statistics/...`. |
-| `service/StatisticsService` | Rangos de fechas, agrupaciones y promedios. |
-| `service/BusinessTime` | Conversión UTC ↔ Argentina y "hoy". |
-| `repository/SaleItemRepository` | Agregaciones con JPQL: `SUM`, `GROUP BY` y top productos. |
-| `repository/SaleRepository` | Ventas por rango y conteo por estado. |
-| `repository/ProductRepository` | Conteos de stock. |
-| `dto/statistics/*` | Respuestas y el enum `StatisticsPeriod`. |
+| `statistics/StatisticsController` | 9 endpoints `GET /api/statistics/...`. |
+| `statistics/StatisticsService` | Rangos de fechas, agrupaciones y promedios. |
+| `shared/time/BusinessTime` | Conversión UTC ↔ Argentina y "hoy". |
+| `sales/SaleItemRepository` | Agregaciones con JPQL: `SUM`, `GROUP BY` y top productos. |
+| `sales/SaleRepository` | Ventas por rango y conteo por estado. |
+| `products/ProductRepository` | Conteos de stock. |
+| `statistics/dto/*` | Respuestas y el enum `StatisticsPeriod`. |
 
 Hay dos estrategias de cálculo, y conviene saber explicar las dos:
 
@@ -278,17 +286,66 @@ El detalle de cada endpoint está en [01-inventario-y-migracion.md](01-inventari
 
 | Archivo | Responsabilidad |
 |---|---|
-| `controller/AuthController` | `POST /api/auth/login`, `GET /api/auth/me`. |
-| `service/AuthService` | Verificar credenciales y emitir el token. Consultar el usuario de la sesión. |
-| `security/JwtService` | Firmar y validar JWT (HS256). Interpretar `JWT_EXPIRES_IN`. |
-| `security/JwtAuthenticationFilter` | Leer el header `Authorization` en cada petición. |
-| `security/JsonSecurityHandlers` | Respuestas 401/403 en JSON. |
-| `security/AuthenticatedUser` | Datos del usuario autenticado (`id`, `role`). |
-| `config/SecurityConfig` | Reglas por ruta y rol, CORS y `PasswordEncoder` (BCrypt costo 12). |
+| `auth/AuthController` | `POST /api/auth/login`, `GET /api/auth/me`. |
+| `auth/AuthService` | Verificar credenciales y emitir el token. Consultar el usuario de la sesión. |
+| `shared/security/JwtService` | Firmar y validar JWT (HS256). Interpretar `JWT_EXPIRES_IN`. |
+| `shared/security/JwtAuthenticationFilter` | Leer el header `Authorization` en cada petición. |
+| `shared/security/JsonSecurityHandlers` | Respuestas 401/403 en JSON. |
+| `shared/security/AuthenticatedUser` | Datos del usuario autenticado (`id`, `role`). |
+| `shared/config/SecurityConfig` | Reglas por ruta y rol, CORS y `PasswordEncoder` (BCrypt costo 12). |
 
 ## B.8 Usuarios
 
 No hay endpoints para gestionar usuarios (tampoco los había en Node). Los administradores se crean por terminal con `CreateAdminRunner` (perfil `create-admin`), que valida que la contraseña tenga al menos 8 caracteres y que el usuario no exista, y guarda el hash BCrypt. Los hashes generados por `bcryptjs` (Node) y por `BCryptPasswordEncoder` (Java) son compatibles entre sí.
+
+## B.9 IA: consejos sobre las estadísticas (Gemini)
+
+| Archivo | Responsabilidad |
+|---|---|
+| `ai/AiController` | `POST /api/ai/statistics-insights?period=week` (solo ADMIN, misma regla `/api/**` que estadísticas). |
+| `ai/AiInsightsService` | Arma el JSON del período **reutilizando `StatisticsService`** y llama a Gemini. |
+| `ai/GeminiClient` | Única llamada al SDK oficial `com.google.genai:google-genai` y traducción de errores. |
+| `ai/AiProperties` | `GEMINI_API_KEY`, `GEMINI_MODEL` (por defecto `gemini-3.5-flash-lite`) y timeout. |
+| `resources/prompts/statistics-insights.md` | Instrucciones en español: rol, formato y reglas (no inventar datos). |
+| `statistics/StatisticsService` | Suma dos métodos internos, sin endpoint propio: `getPeriodDates` y `getRestockCandidates`. |
+
+**Flujo.** El frontend manda solo el período. El backend calcula resumen, ingresos por fecha, top productos,
+ingresos por categoría, ventas por estado, inventario y **productos para reponer** (activos con stock menor
+o igual a `LOW_STOCK_THRESHOLD`, con las unidades vendidas en el período), los convierte a JSON y hace
+**una sola** llamada a la Interactions API:
+
+```java
+CreateModelInteraction params = CreateModelInteraction.builder()
+        .model(properties.modelOrDefault())          // gemini-3.5-flash-lite
+        .input(InteractionsInput.of(input))          // período con fechas + JSON
+        .systemInstruction(systemInstruction)        // prompts/statistics-insights.md
+        .store(false)                                // Google no guarda la interacción
+        .build();
+
+client.interactions.create()
+        .body(CreateInteractionRequestBody.of(params))
+        .timeout(Duration.ofSeconds(30))
+        .retryConfig(RetryConfig.noRetries())        // un 429 se informa enseguida
+        .call();
+```
+
+Sin herramientas, sin historial y sin base de datos nueva. A Gemini **no** se le mandan usuarios,
+contraseñas, pagos ni datos de clientes: solo totales y nombres de productos.
+
+**Errores** (siempre `{ "message": "..." }`):
+
+| Situación | HTTP |
+|---|---|
+| Falta `GEMINI_API_KEY` (la app arranca igual) | 503 |
+| Límite de uso de Gemini (429) | 429 |
+| Gemini no respondió a tiempo | 504 |
+| Respuesta vacía | 502 |
+| Key o modelo inválidos (400/401/403/404 de Gemini) | 502 |
+| Otro error de Gemini o de red | 502 |
+
+**Por qué el stock necesitó un método nuevo.** `GET /api/statistics/stock` devuelve solo *cuántos*
+productos hay en cada situación, no *cuáles*. Para poder aconsejar "qué reponer primero" se agregó
+`getRestockCandidates` en `StatisticsService` (uso interno), sin cambiar el endpoint existente.
 
 ---
 
@@ -352,7 +409,7 @@ Agregación con DTO (`SaleItemRepository`):
 
 ```java
 @Query("""
-        SELECT new com.zapi.backend.dto.statistics.TopProductDTO(p.name, SUM(i.quantity))
+        SELECT new com.zapi.backend.statistics.dto.TopProductDTO(p.name, SUM(i.quantity))
         FROM SaleItem i JOIN i.sale s JOIN i.product p
         WHERE s.status = :status AND s.createdAt >= :from AND s.createdAt < :to
         GROUP BY p.id, p.name

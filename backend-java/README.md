@@ -62,19 +62,43 @@ Pide el usuario y la contraseña (mínimo 8 caracteres) y guarda el hash BCrypt.
 mvnw.cmd test
 ```
 
-Los 78 tests usan una base H2 en memoria y Mercado Pago simulado, así que **no** tocan la base real ni hacen pagos. Para ejecutar el build se usa la variable `JAVA_HOME` apuntando a un JDK 21+.
+Los 92 tests usan una base H2 en memoria, Mercado Pago y Gemini simulados, así que **no** tocan la base real, no hacen pagos ni consultan a la IA. Para ejecutar el build se usa la variable `JAVA_HOME` apuntando a un JDK 21+.
 
 ## Estructura
 
+El código está organizado **por módulo (dominio)**: cada carpeta tiene su controller, service,
+repositorio, entidades y DTOs. Lo que usan varios módulos está en `shared/`.
+
 ```
 src/main/java/com/zapi/backend
-├── config/        Configuración (seguridad, CORS, base de datos, reloj, propiedades, crear admin)
-├── controller/    Endpoints REST (reciben HTTP y devuelven JSON)
-├── dto/           Objetos de entrada/salida de la API (records)
-├── entity/        Entidades JPA mapeadas a las tablas de Prisma
-├── exception/     ApiException + GlobalExceptionHandler (formato { "message": "..." })
-├── integration/   Cliente de la API REST de Mercado Pago
-├── repository/    Acceso a datos (Spring Data JPA)
-├── security/      JWT: generación, validación y filtro
-└── service/       Lógica de negocio
+├── shared/        Común a todos los módulos
+│   ├── config/      AppProperties, SecurityConfig (rutas y roles), DatabaseConfig, TimeConfig
+│   ├── security/    JWT: generación, validación, filtro y respuestas 401/403
+│   ├── exception/   ApiException + GlobalExceptionHandler (formato { "message": "..." })
+│   ├── dto/         MessageResponse
+│   └── time/        BusinessTime (fechas en hora de Argentina)
+├── auth/          Login y /me
+├── users/         User, Role, UserRepository y CreateAdminRunner
+├── products/      Productos (catálogo, alta, edición, ocultar/restaurar)
+├── stock/         Carga y revisión de stock
+├── sales/         Checkout, historial, Sale, SaleItem y sus repositorios
+├── payments/      Webhook, Payment y cliente de Mercado Pago (mercadopago/)
+├── statistics/    Endpoints de estadísticas
+└── ai/            Consejos con IA (Gemini) sobre las estadísticas
 ```
+
+## IA (Gemini)
+
+`POST /api/ai/statistics-insights?period=day|week|month|year` (solo ADMIN) arma un resumen breve
+con 2 o 3 consejos a partir de las estadísticas del período. Las cifras las calcula el backend con
+`StatisticsService` y a Gemini solo se le mandan datos agregados (nunca usuarios ni pagos).
+
+Configuración (solo en el backend, por variable de entorno o en `backend-java/.env`):
+
+| Variable | Obligatoria | Descripción |
+|---|---|---|
+| `GEMINI_API_KEY` | Sí, para usar la IA | Key de Google AI Studio. Sin ella el resto funciona y el botón responde 503. |
+| `GEMINI_MODEL` | No | Por defecto `gemini-3.5-flash-lite`. |
+| `GEMINI_TIMEOUT_SECONDS` | No | Por defecto 30. |
+
+El prompt está en `src/main/resources/prompts/statistics-insights.md`.

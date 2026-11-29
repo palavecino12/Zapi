@@ -35,13 +35,13 @@ Las credenciales de demo están en `src/test/java/com/zapi/backend/demo/DemoData
 |---|---|
 | `pom.xml` | Dependencias: web, JPA, validation, security, jjwt, mysql, h2 (test). |
 | `BackendJavaApplication` | `@SpringBootApplication`, `main`, JVM en UTC y exclusión de `UserDetailsServiceAutoConfiguration`. |
-| `config/AppProperties` | `@ConfigurationProperties`: propiedades tipadas. |
-| `config/DatabaseConfig` | Conversión de `mysql://` a `jdbc:mysql://`. |
-| `config/SecurityConfig` | Reglas de acceso, CORS y `PasswordEncoder`. |
-| `config/CreateAdminRunner` | `CommandLineRunner` con `@Profile`. |
-| `entity/*` | Anotaciones JPA y relaciones. |
-| `security/JwtService`, `JwtAuthenticationFilter`, `JsonSecurityHandlers`, `AuthenticatedUser` | Ciclo de vida del token. |
-| `controller/AuthController`, `service/AuthService`, `repository/UserRepository`, `dto/auth/*` | Login y `/me`. |
+| `shared/config/AppProperties` | `@ConfigurationProperties`: propiedades tipadas. |
+| `shared/config/DatabaseConfig` | Conversión de `mysql://` a `jdbc:mysql://`. |
+| `shared/config/SecurityConfig` | Reglas de acceso, CORS y `PasswordEncoder`. |
+| `users/CreateAdminRunner` | `CommandLineRunner` con `@Profile`. |
+| `products/Product`, `sales/Sale`, `sales/SaleItem`, `payments/Payment`, `users/User` | Anotaciones JPA y relaciones. |
+| `shared/security/JwtService`, `JwtAuthenticationFilter`, `JsonSecurityHandlers`, `AuthenticatedUser` | Ciclo de vida del token. |
+| `auth/AuthController`, `auth/AuthService`, `users/UserRepository`, `auth/dto/*` | Login y `/me`. |
 | `resources/application*.properties`, `.env.example` | Variables y perfiles. |
 
 ### Ejemplos de código para mostrar
@@ -119,14 +119,14 @@ private Sale sale;
 
 | Archivo | Qué explicar |
 |---|---|
-| `controller/ProductController`, `controller/StockController` | Rutas, `@Valid` y `@ResponseStatus(CREATED)`. |
-| `service/ProductService`, `service/StockService` | Reglas de negocio y `@Transactional`. |
-| `repository/ProductRepository` | `incrementStock`, `decreaseStockIfAvailable`. |
-| `dto/product/*`, `dto/ProductUpdateDTO` | Validaciones y mensajes. |
-| `controller/SaleController`, `service/SaleService` | Checkout e historial. |
-| `entity/Sale`, `SaleItem`, `Payment`, `SaleStatus` | Modelo de venta. |
-| `integration/mercadopago/*` | Cliente REST y DTOs. |
-| `controller/PaymentController`, `service/PaymentService` | Webhook. |
+| `products/ProductController`, `stock/StockController` | Rutas, `@Valid` y `@ResponseStatus(CREATED)`. |
+| `products/ProductService`, `stock/StockService` | Reglas de negocio y `@Transactional`. |
+| `products/ProductRepository` | `incrementStock`, `decreaseStockIfAvailable`. |
+| `products/dto/*`, `products/dto/ProductUpdateDTO` | Validaciones y mensajes. |
+| `sales/SaleController`, `sales/SaleService` | Checkout e historial. |
+| `sales/Sale`, `SaleItem`, `Payment`, `SaleStatus` | Modelo de venta. |
+| `payments/mercadopago/*` | Cliente REST y DTOs. |
+| `payments/PaymentController`, `payments/PaymentService` | Webhook. |
 
 ### Ejemplos de código para mostrar
 
@@ -183,20 +183,23 @@ int decreaseStockIfAvailable(@Param("id") Integer id, @Param("quantity") int qua
 6. Integración con el frontend: `statisticsService.ts`, `useStatistics`, `useDateAnalysis` y `VITE_API_URL`.
 7. Pruebas automatizadas: JUnit 5, MockMvc, H2, Mockito y reloj fijo.
 8. Pruebas manuales con Postman y modo demo.
+9. Módulo de IA: botón **Consultar a la IA**, una sola llamada a Gemini que reutiliza `StatisticsService`, prompt con reglas y manejo de errores.
 
 ### Archivos que debe conocer
 
 | Archivo | Qué explicar |
 |---|---|
-| `controller/StatisticsController` | Parámetros `period`, `limit`, `from`/`to` (`@DateTimeFormat`), `month`/`year`. |
-| `service/StatisticsService` | `rangeFor`, `getRevenue`, `getWeekdayAverage`, `getBestDays`, `dailyTotals`. |
-| `service/BusinessTime`, `config/TimeConfig` | Conversión de zonas horarias y `Clock`. |
-| `repository/SaleItemRepository`, `SaleRepository` | JPQL con `SELECT new`, `SUM` y `GROUP BY`. |
-| `dto/statistics/*` | Respuestas. |
-| `exception/*` | Manejo de errores. |
+| `statistics/StatisticsController` | Parámetros `period`, `limit`, `from`/`to` (`@DateTimeFormat`), `month`/`year`. |
+| `statistics/StatisticsService` | `rangeFor`, `getRevenue`, `getWeekdayAverage`, `getBestDays`, `dailyTotals`. |
+| `shared/time/BusinessTime`, `shared/config/TimeConfig` | Conversión de zonas horarias y `Clock`. |
+| `sales/SaleItemRepository`, `SaleRepository` | JPQL con `SELECT new`, `SUM` y `GROUP BY`. |
+| `statistics/dto/*` | Respuestas. |
+| `shared/exception/*` | Manejo de errores. |
 | `frontend/src/features/statistics/services/statisticsService.ts` | Llamadas a la API. |
 | `frontend/src/features/statistics/hooks/*` | Estados de carga y error, `Promise.all`, `AbortController`. |
-| `frontend/src/pages/admin/Statistics.tsx` | Conexión de cada componente con su dato. |
+| `frontend/src/features/statistics/pages/Statistics.tsx` | Conexión de cada componente con su dato. |
+| `ai/AiInsightsService`, `ai/GeminiClient`, `resources/prompts/statistics-insights.md` | Datos que se mandan a Gemini, la llamada con el SDK oficial y las reglas del prompt. |
+| `frontend/src/features/ai/*` | Servicio, hook `useAiInsights` (solo al tocar el botón, descarta respuestas viejas) y `AiInsightsCard`. |
 | `src/test/java/...` | Tests y modo demo (`TestBackendJavaApplication`, `DemoDataConfig`). |
 
 ### Ejemplos de código para mostrar
@@ -204,7 +207,7 @@ int decreaseStockIfAvailable(@Param("id") Integer id, @Param("quantity") int qua
 - Agregación en la base (`SaleItemRepository.findRevenueByCategory`):
 
 ```java
-SELECT new com.zapi.backend.dto.statistics.CategoryRevenueDTO(p.category, SUM(i.quantity * i.priceAtSale))
+SELECT new com.zapi.backend.statistics.dto.CategoryRevenueDTO(p.category, SUM(i.quantity * i.priceAtSale))
 FROM SaleItem i JOIN i.sale s JOIN i.product p
 WHERE s.status = :status AND s.createdAt >= :from AND s.createdAt < :to
 GROUP BY p.category ORDER BY SUM(i.quantity * i.priceAtSale) DESC
@@ -230,7 +233,8 @@ void evolucionDeIngresosSemanalUsaLaZonaHorariaDeArgentina() throws Exception {
 3. En "Este mes" aparece el **Análisis por fecha**: cambiar el mes y el rango.
 4. Abrir DevTools → Network y mostrar las peticiones a `/api/statistics/...` con el header `Authorization`.
 5. En Postman: `GET /api/statistics/summary?period=decade` → 400 con un mensaje claro. Sin token → 401.
-6. Ejecutar `mvnw.cmd test` y mostrar los 78 tests en verde.
+6. Ejecutar `mvnw.cmd test` y mostrar los 92 tests en verde.
+7. Tocar **Consultar a la IA**: sin `GEMINI_API_KEY` muestra el error con **Reintentar**; con la key, el resumen y los consejos. Cambiar el filtro y mostrar que la respuesta anterior desaparece.
 
 ### Preguntas posibles y respuestas
 
@@ -246,6 +250,9 @@ void evolucionDeIngresosSemanalUsaLaZonaHorariaDeArgentina() throws Exception {
 | ¿Qué pasa en el frontend si cambio el período rápido? | El hook cancela las peticiones anteriores con `AbortController`, así nunca se muestran datos de un período viejo. |
 | ¿Cómo prueban sin afectar la base real ni hacer pagos? | Los tests usan H2 en memoria (se crea y se borra en cada ejecución), un reloj fijo y un mock de Mercado Pago. Se verifica qué se le enviaría a Mercado Pago sin llamarlo. |
 | ¿Qué diferencia hay entre un test unitario y uno de integración? | El unitario prueba una clase aislada (`JwtServiceTest`). El de integración levanta la aplicación completa y hace peticiones HTTP con MockMvc, pasando por seguridad, validaciones, servicios y base (`StatisticsControllerTest`). |
+| ¿Gemini puede inventar números? | El prompt le prohíbe usar datos que no recibió y las cifras las calcula el backend con las mismas consultas que la pantalla. Igual se muestra un aviso de que el texto lo generó una IA. |
+| ¿Qué datos se le mandan a Gemini? | Solo totales del período y nombres de productos con su stock y unidades vendidas. Nunca usuarios, contraseñas, pagos ni datos de clientes. La API key está solo en el backend. |
+| ¿Qué pasa si Gemini falla o no hay key? | El backend responde con un mensaje claro: 503 sin key, 429 si se alcanzó el límite de uso, 504 si tardó demasiado y 502 si la respuesta vino vacía. El frontend lo muestra con un botón **Reintentar**. |
 | ¿Cómo apunta el frontend al backend Java? | Con la variable `VITE_API_URL=http://localhost:8080/api`. Todos los services del frontend construyen las URLs a partir de ella. |
 
-**Cierre:** resumir que el backend Java reemplaza al de Node con los mismos contratos, suma las estadísticas reales y está cubierto por 78 tests automatizados.
+**Cierre:** resumir que el backend Java reemplaza al de Node con los mismos contratos, suma las estadísticas reales y está cubierto por 92 tests automatizados.

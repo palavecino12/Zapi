@@ -16,20 +16,23 @@ mvnw.cmd test            # Windows
 
 - Usan una base **H2 en memoria** con modo de compatibilidad MySQL (`src/test/resources/application-test.properties`), así que **no** tocan la base real.
 - Mercado Pago está **simulado** con `@MockitoBean`: no se hace ninguna llamada real ni ningún pago.
+- Gemini también está **simulado** (`GeminiClient` con `@MockitoBean`) y el perfil de test deja `zapi.ai.api-key` vacía: los tests nunca consultan a la IA real, aunque la máquina tenga `GEMINI_API_KEY`.
 - El reloj está fijo en el **viernes 20/11/2026 12:00 (Argentina)**, por lo que los resultados de las estadísticas son siempre los mismos.
 
 | Clase | Tipo | Tests | Qué cubre |
 |---|---|---|---|
 | `BackendJavaApplicationTests` | Integración | 1 | El contexto de Spring arranca con toda la configuración. |
-| `controller/AuthControllerTest` | Integración (MockMvc) | 9 | Login correcto/incorrecto/inactivo, validación, `/me` con y sin token, token inválido, 403 para EMPLOYEE. |
-| `controller/ProductControllerTest` | Integración (MockMvc) | 21 | Lista pública, búsqueda, alta/duplicado/validaciones/JSON inválido, edición, ocultar/restaurar, borrado, stock, revisión de stock (diferencias, repetidos, inexistentes, rollback). |
-| `controller/SaleControllerTest` | Integración (MockMvc) | 10 | Checkout (venta PENDING, total, datos enviados a Mercado Pago), stock insuficiente, producto inexistente u oculto, carrito vacío, fallo de Mercado Pago (502), historial por día de Argentina y estadísticas heredadas. |
-| `controller/PaymentWebhookTest` | Integración (MockMvc) | 8 | Pago aprobado, idempotencia, pago no aprobado, monto distinto, rollback por falta de stock, notificaciones ignoradas y error de Mercado Pago. |
-| `controller/StatisticsControllerTest` | Integración (MockMvc) | 18 | Los 9 endpoints de estadísticas con datos controlados, el borde de zona horaria, las validaciones y los permisos. |
-| `security/JwtServiceTest` | Unitario | 6 | Generación/validación, vencimiento, firma con otra clave, clave corta o vacía, formato de `JWT_EXPIRES_IN`. |
-| `config/DatabaseConfigTest` | Unitario | 2 | Conversión de la URL de Prisma a JDBC. |
-| `dto/statistics/StatisticsPeriodTest` | Unitario | 3 | Conversión y validación del parámetro `period`. |
-| **Total** | | **78** | |
+| `auth/AuthControllerTest` | Integración (MockMvc) | 9 | Login correcto/incorrecto/inactivo, validación, `/me` con y sin token, token inválido, 403 para EMPLOYEE. |
+| `products/ProductControllerTest` | Integración (MockMvc) | 21 | Lista pública, búsqueda, alta/duplicado/validaciones/JSON inválido, edición, ocultar/restaurar, borrado, stock, revisión de stock (diferencias, repetidos, inexistentes, rollback). |
+| `sales/SaleControllerTest` | Integración (MockMvc) | 10 | Checkout (venta PENDING, total, datos enviados a Mercado Pago), stock insuficiente, producto inexistente u oculto, carrito vacío, fallo de Mercado Pago (502), historial por día de Argentina y estadísticas heredadas. |
+| `payments/PaymentWebhookTest` | Integración (MockMvc) | 8 | Pago aprobado, idempotencia, pago no aprobado, monto distinto, rollback por falta de stock, notificaciones ignoradas y error de Mercado Pago. |
+| `statistics/StatisticsControllerTest` | Integración (MockMvc) | 18 | Los 9 endpoints de estadísticas con datos controlados, el borde de zona horaria, las validaciones y los permisos. |
+| `shared/security/JwtServiceTest` | Unitario | 6 | Generación/validación, vencimiento, firma con otra clave, clave corta o vacía, formato de `JWT_EXPIRES_IN`. |
+| `shared/config/DatabaseConfigTest` | Unitario | 2 | Conversión de la URL de Prisma a JDBC. |
+| `statistics/dto/StatisticsPeriodTest` | Unitario | 3 | Conversión y validación del parámetro `period`. |
+| `ai/AiControllerTest` | Integración (MockMvc) | 8 | Permisos iguales a estadísticas, solo POST, período inválido sin llamar a la IA, fechas de cada filtro, cifras calculadas en el back, orden de productos para reponer, ausencia de datos personales, período sin ventas y error 429. |
+| `ai/GeminiClientTest` | Unitario | 6 | Falta de `GEMINI_API_KEY` (503), respuesta vacía (502), límite de uso (429), timeout (504), key o modelo inválidos y otros errores (502). |
+| **Total** | | **92** | |
 
 Los reportes quedan en `backend-java/target/surefire-reports/`.
 
@@ -156,6 +159,10 @@ Ejecutarlas **en orden**: T01 guarda el token y T12 crea el producto que usan la
 | T62 | Ruta inexistente | `GET` | `/no-existe` | 404 |
 | T63 | Eliminar producto con ventas | `DELETE` | `/products/{{productId}}` | 409 |
 | T64 | Eliminar el producto de prueba | `DELETE` | `/products/{{testProductId}}` | 200 |
+| T65 | IA sin token | `POST` | `/ai/statistics-insights?period=week` | 401 |
+| T66 | IA con EMPLOYEE | `POST` | `/ai/statistics-insights?period=week` | 403 |
+| T67 | IA con período inválido | `POST` | `/ai/statistics-insights?period=decade` | 400 |
+| T68 | Consultar a la IA (ADMIN) | `POST` | `/ai/statistics-insights?period=week` | 200 con key / 503 sin key |
 
 ---
 
@@ -1038,6 +1045,55 @@ Ejecutarlas **en orden**: T01 guarda el token y T12 crea el producto que usan la
 - **Qué verifica:** Limpieza: borra el producto creado en T12. Si alguna prueba de checkout (T34 o T38) llegó a crear una venta con él, responde 409 (igual que T63): en ese caso, ocultarlo con T23.
 
 
+### IA (Gemini)
+
+> El botón **Consultar a la IA** de la pantalla Estadísticas usa este endpoint. Sin `GEMINI_API_KEY` en el backend, T68 responde 503 y el resto del sistema funciona igual. Con la key configurada (ver `backend-java/README.md`), responde 200 y **consume cuota de Gemini**.
+
+#### T65 · IA sin token
+
+- **Método:** `POST`
+- **Endpoint:** `http://localhost:8080/api/ai/statistics-insights?period=week`
+- **Headers:** —
+- **Body:** —
+- **Respuesta esperada:** `{ "message": "No autorizado" }`
+- **Código HTTP esperado:** **401**
+- **Qué verifica:** La IA tiene la misma protección que las estadísticas.
+
+#### T66 · IA con EMPLOYEE
+
+- **Método:** `POST`
+- **Endpoint:** `http://localhost:8080/api/ai/statistics-insights?period=week`
+- **Headers:** `Authorization: Bearer {{employeeToken}}`
+- **Body:** —
+- **Respuesta esperada:** `{ "message": "No tenés permisos para realizar esta operación" }`
+- **Código HTTP esperado:** **403**
+- **Qué verifica:** Solo un ADMIN puede consultar a la IA.
+
+#### T67 · IA con período inválido
+
+- **Método:** `POST`
+- **Endpoint:** `http://localhost:8080/api/ai/statistics-insights?period=decade`
+- **Headers:** `Authorization: Bearer {{token}}`
+- **Body:** —
+- **Respuesta esperada:** `{ "message": "El período debe ser day, week, month o year" }`
+- **Código HTTP esperado:** **400**
+- **Qué verifica:** El período se valida antes de llamar a Gemini (no se gasta cuota).
+
+#### T68 · Consultar a la IA (ADMIN)
+
+- **Método:** `POST`
+- **Endpoint:** `http://localhost:8080/api/ai/statistics-insights?period=week` (probar también `day`, `month` y `year`)
+- **Headers:** `Authorization: Bearer {{token}}`
+- **Body:** — (las cifras las calcula el backend; el frontend solo manda el período)
+- **Respuesta esperada con `GEMINI_API_KEY`:**
+  ```json
+  { "period": "week", "from": "2026-11-23", "to": "2026-11-29",
+    "summary": "En los últimos 7 días ... \n- Reponer primero ... \n- ..." }
+  ```
+- **Respuesta esperada sin `GEMINI_API_KEY`:** `{ "message": "La consulta a la IA no está disponible: falta configurar GEMINI_API_KEY en el servidor." }`
+- **Código HTTP esperado:** **200** con key, **503** sin key. Otros posibles: **429** (límite de uso), **504** (timeout), **502** (respuesta vacía, key o modelo inválidos).
+- **Qué verifica:** `from` y `to` corresponden al período; el texto es breve, tiene 2 o 3 consejos y solo usa cifras que aparecen en la pantalla de Estadísticas.
+
 ---
 
 ## 4.5 Mercado Pago: pruebas locales simuladas
@@ -1070,10 +1126,11 @@ No requieren credenciales ni generan pagos:
 
 ## 4.7 Checklist final
 
-- [ ] `mvnw.cmd test` → 78 tests sin fallos.
+- [ ] `mvnw.cmd test` → 92 tests sin fallos.
 - [ ] El backend arranca con MySQL y `.env`, sin errores en el log.
 - [ ] Login y `/me` funcionan desde el frontend (`/admin/login`).
 - [ ] Productos, stock, revisión de stock e historial funcionan desde el panel de administración.
 - [ ] La pantalla **Estadísticas** muestra datos reales en los 4 períodos, y el análisis por fecha en "Este mes".
+- [ ] **Consultar a la IA**: al tocar el botón se deshabilita mientras carga; sin key muestra el error con "Reintentar"; con key muestra el resumen; al cambiar el filtro la respuesta anterior desaparece.
 - [ ] El checkout redirige a Mercado Pago (con un token de prueba).
 - [ ] El webhook confirma el pago (con túnel y token de prueba).

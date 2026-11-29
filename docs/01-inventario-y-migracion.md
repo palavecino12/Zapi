@@ -104,7 +104,7 @@ Decisiones que el frontend no definía:
 Prisma guarda las fechas en **UTC**. Una venta del 20/11 a las 22:30 (Argentina) queda guardada como 21/11 01:30 UTC. Si se agrupara por la fecha UTC, aparecería un día después. Para evitarlo:
 
 1. La JVM trabaja en UTC (`BackendJavaApplication`), así Hibernate lee exactamente lo que guardó Prisma.
-2. `service/BusinessTime` convierte cada fecha a `America/Argentina/Mendoza`, la misma zona que usaba Node en el historial, antes de agruparla.
+2. `shared/time/BusinessTime` convierte cada fecha a `America/Argentina/Mendoza`, la misma zona que usaba Node en el historial, antes de agruparla.
 3. Para consultar un rango, el inicio del día argentino se convierte a UTC (`startOfDayUtc`).
 
 Hay tests que cubren exactamente este caso (`StatisticsControllerTest`, `SaleControllerTest`).
@@ -125,7 +125,7 @@ Hay tests que cubren exactamente este caso (`StatisticsControllerTest`, `SaleCon
 | D8 | Si falta `MP_ACCESS_TOKEN`, el backend **arranca igual** (avisa en el log) y el checkout responde 502. | Permite trabajar en el resto del sistema sin credenciales de Mercado Pago. Node no arrancaba. |
 | D9 | Si falta `JWT_SECRET` o tiene **menos de 32 caracteres**, el backend **no arranca**. | HS256 exige claves de al menos 256 bits, y la librería JJWT lo controla. Si la clave actual de producción es más corta, hay que generar una nueva (las sesiones abiertas se cierran). |
 | D10 | El webhook ignora notificaciones con `type` distinto de `payment` y también acepta `?data.id=` en la URL. | Evita consultar a Mercado Pago con ids de otro tipo (por ejemplo `merchant_order`). |
-| D11 | `DATABASE_URL` acepta el formato de Prisma (`mysql://...`) además del JDBC. | Permite reutilizar el mismo `.env` de producción. Ver `config/DatabaseConfig`. |
+| D11 | `DATABASE_URL` acepta el formato de Prisma (`mysql://...`) además del JDBC. | Permite reutilizar el mismo `.env` de producción. Ver `shared/config/DatabaseConfig`. |
 | D12 | Historial y estadísticas generales agrupan por día de **Argentina**. | En Node, `/sales/statistics` agrupaba por fecha UTC, que era un bug (el historial ya usaba Argentina). |
 | D13 | Mercado Pago se consume con `RestClient` (API REST) en lugar del SDK. | Evita agregar una dependencia, permite simularlo fácilmente en los tests y deja a la vista qué se envía. |
 
@@ -146,11 +146,27 @@ Comportamientos que se mantuvieron **iguales a propósito**:
 | `features/statistics/hooks/useStatistics.ts` | **Nuevo**. Carga en paralelo los datos del tablero según el período y maneja carga, error y cancelación. |
 | `features/statistics/hooks/useDateAnalysis.ts` | **Nuevo**. `useMonthAnalysis` (promedios y mejores días) y `useRangeAnalysis` (totales por rango). |
 | `features/statistics/types/statisticsTypes.ts` | **Nuevo**. Tipos de las respuestas. |
-| `pages/admin/Statistics.tsx` | Usa `useStatistics` en lugar de los mocks, pasa `loading` a cada componente, muestra `ErrorModal` y agrega `CategoriesChart`. |
+| `features/statistics/pages/Statistics.tsx` | Usa `useStatistics` en lugar de los mocks, pasa `loading` a cada componente, muestra `ErrorModal` y agrega `CategoriesChart`. |
 | `features/statistics/components/DateAnalysis.tsx` | Los cálculos pasaron al backend. El componente consume los hooks y muestra carga y error. El mes y el rango por defecto son el mes actual (antes estaban fijos en noviembre de 2026). |
 | `features/statistics/moks/*` | **Eliminados**, porque ya no se usan. Siguen en el historial de git. |
 | `.env.example` / `.gitignore` | Ejemplo de `VITE_API_URL` apuntando al backend Java. |
 
 No se modificaron estilos ni el diseño de los componentes. Lo único visual que se agregó son los estados de carga y error del análisis por fecha, con las mismas clases que el resto de la pantalla.
+
+### Organización por módulos y módulo de IA
+
+Después de la migración, el backend y el frontend se reorganizaron **por módulo (dominio)**, sin cambiar lógica, endpoints ni contratos:
+
+- **Backend:** `auth`, `users`, `products`, `stock`, `sales`, `payments`, `statistics` y `ai`, más `shared/` (configuración, seguridad, errores, `MessageResponse` y `BusinessTime`). Ver [02 · A.2](02-backend-java-documentacion-tecnica.md#a2-organización-de-carpetas).
+- **Frontend:** cada página pasó a `features/<módulo>/pages/` y lo común (`AdminHeader`, `Button`, `Header`, `Imput`, `Navbar`, `Home`, `NotFound`, `feedback/*`, `appLayout` y `authFetch`) a `shared/`.
+
+| Archivo del frontend | Cambio |
+|---|---|
+| `features/ai/services/aiService.ts` | **Nuevo**. `POST /api/ai/statistics-insights?period=...` con `authFetch`. |
+| `features/ai/hooks/useAiInsights.ts` | **Nuevo**. Consulta solo al tocar el botón. Al cambiar el filtro borra la respuesta y cancela la consulta en curso; descarta respuestas viejas. |
+| `features/ai/components/AiInsightsCard.tsx` | **Nuevo**. Botón **Consultar a la IA**, estados de carga (botón deshabilitado), error con **Reintentar** y respuesta. |
+| `features/statistics/pages/Statistics.tsx` | Muestra `AiInsightsCard` debajo del filtro de período. |
+
+El endpoint nuevo es `POST /api/ai/statistics-insights?period=day|week|month|year` (solo ADMIN). Detalle en [02 · B.9](02-backend-java-documentacion-tecnica.md#b9-ia-consejos-sobre-las-estadísticas-gemini).
 
 > **Producción:** para que el frontend use el backend Java hay que cambiar `VITE_API_URL` en Vercel a `https://<backend-java>/api`. Mercado Pago no requiere cambios en su panel: la `notification_url` se envía en cada preferencia (`BACKEND_URL/api/payments/webhook`).

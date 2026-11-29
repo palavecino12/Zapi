@@ -267,6 +267,10 @@ mvnw.cmd test                     # tests automatizados
 
 Para que el frontend use el backend Java: `VITE_API_URL=http://localhost:8080/api`.
 
+El código del backend Java y del frontend está organizado **por módulo** (`auth`, `products`, `stock`, `sales`, `payments`, `statistics`, `ai`) más una carpeta `shared/` con lo común.
+
+La pantalla de **Estadísticas** tiene un botón **Consultar a la IA** que, con el período elegido, pide a Gemini un resumen breve con 2 o 3 consejos. La API key va solo en el backend: definir `GEMINI_API_KEY` (ver [`backend-java/README.md`](backend-java/README.md#ia-gemini)).
+
 La documentación técnica, la división para la exposición y las pruebas están en [`docs/`](docs/README.md).
 
 ---

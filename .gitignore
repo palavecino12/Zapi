@@ -1,0 +1,6 @@
+# Variables de entorno con secretos (API keys, tokens, contraseñas): nunca se suben.
+# Cada aplicación tiene además su propio .gitignore; esto cubre un .env en la raíz del repo,
+# que el backend Java también lee si se lo ejecuta desde acá.
+.env
+.env.*
+!.env.example
