@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EyeOff, Plus } from "lucide-react";
@@ -161,7 +160,7 @@ export function Products() {
             <ErrorModal error={hideError ? "Error al ocultar el producto." : null} />
             <ErrorModal error={restoreError ? "Error al reactivar el producto." : null} />
 
-            <div className="relative flex h-full min-h-0 flex-col overflow-hidden">
+            <div className="relative flex min-h-full flex-col bg-white">
 
                 {/* Encabezado */}
                 <AdminHeader title="Mis Productos" />
@@ -209,7 +208,7 @@ export function Products() {
                     )
                         : (
 
-                            <div className="min-h-0 flex-1 overflow-y-auto pb-35">
+                            <div className="pb-35">
 
                                 <ProductList
                                     products={filteredProducts}
