@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useScanner } from '../hooks/useScanner'
 import { CameraGuide } from './ScanGuide';
-import { Spinner } from '../../../components/feedback/Spinner';
-import { ErrorModal } from '../../../components/feedback/ErrorModal';
+import { Spinner } from '../../../shared/components/feedback/Spinner';
+import { ErrorModal } from '../../../shared/components/feedback/ErrorModal';
 import type { Product } from '../../products/types/productType';
 
 interface CameraProps {

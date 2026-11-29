@@ -4,8 +4,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil } from "lucide-react";
 
-import { Button } from "../../../components/Button";
-import { Imput } from "../../../components/Imput";
+import { Button } from "../../../shared/components/Button";
+import { Imput } from "../../../shared/components/Imput";
 import { updateProductSchema } from "../schemas/product.schema";
 import type { updateProductDTO } from "../types/productType";
 

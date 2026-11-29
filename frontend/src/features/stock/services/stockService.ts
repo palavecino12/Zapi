@@ -1,4 +1,4 @@
-import { authFetch } from "../../auth/services/authFetch";
+import { authFetch } from "../../../shared/services/authFetch";
 import type { ProductApiResponse } from "../../products/types/apiResponseType";
 import type { ReviewStockDTO, ReviewStockInputDTO } from "../types/reviewStockTypes";
 

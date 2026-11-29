@@ -1,16 +1,16 @@
 package com.zapi.backend.demo;
 
-import com.zapi.backend.entity.Payment;
-import com.zapi.backend.entity.Product;
-import com.zapi.backend.entity.Role;
-import com.zapi.backend.entity.Sale;
-import com.zapi.backend.entity.SaleItem;
-import com.zapi.backend.entity.SaleStatus;
-import com.zapi.backend.entity.User;
-import com.zapi.backend.repository.PaymentRepository;
-import com.zapi.backend.repository.ProductRepository;
-import com.zapi.backend.repository.SaleRepository;
-import com.zapi.backend.repository.UserRepository;
+import com.zapi.backend.payments.Payment;
+import com.zapi.backend.products.Product;
+import com.zapi.backend.users.Role;
+import com.zapi.backend.sales.Sale;
+import com.zapi.backend.sales.SaleItem;
+import com.zapi.backend.sales.SaleStatus;
+import com.zapi.backend.users.User;
+import com.zapi.backend.payments.PaymentRepository;
+import com.zapi.backend.products.ProductRepository;
+import com.zapi.backend.sales.SaleRepository;
+import com.zapi.backend.users.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationRunner;

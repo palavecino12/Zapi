@@ -1,5 +1,5 @@
 //Servicios de estadísticas encargados de comunicarse con la API del backend (solo ADMIN).
-import { authFetch } from "../../auth/services/authFetch";
+import { authFetch } from "../../../shared/services/authFetch";
 import type {
     BestDays,
     CategoryData,

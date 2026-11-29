@@ -1,5 +1,5 @@
 //Servicios de los pagos encargados de comunicarse con la API del backend
-import { authFetch } from "../../auth/services/authFetch";
+import { authFetch } from "../../../shared/services/authFetch";
 import type { PaymentItem, SalesHistoryResponse } from "../types/salesType";
 
 const apiUrl = import.meta.env.VITE_API_URL

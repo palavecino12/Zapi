@@ -1,7 +1,7 @@
 //Servicios de los productos encargados de comunicarse con la API del backend
 import type { CreateProductDTO, updateProductDTO, Product } from "../types/productType";
 import type { ProductApiResponse } from "../types/apiResponseType";
-import { authFetch } from "../../auth/services/authFetch";
+import { authFetch } from "../../../shared/services/authFetch";
 
 
 const apiUrl = import.meta.env.VITE_API_URL;

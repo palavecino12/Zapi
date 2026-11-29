@@ -2,7 +2,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
-import { Loading } from "../../../components/feedback/Loading";
+import { Loading } from "../../../shared/components/feedback/Loading";
 
 export const ProtectedRoute = () => {
     const { isAuthenticated, isLoading, user } = useAuth();
