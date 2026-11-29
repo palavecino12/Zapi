@@ -34,10 +34,13 @@ const getToday = () =>
         day: "2-digit",
     }).format(new Date());
 
-const DateAnalysis = () => {
+interface DateAnalysisProps {
+    month: string
+}
+
+const DateAnalysis = ({ month }: DateAnalysisProps) => {
     // Por defecto: el mes actual y el rango "desde el 1 del mes hasta hoy".
     const [today] = useState(getToday);
-    const [month, setMonth] = useState(() => today.slice(0, 7));
     const [from, setFrom] = useState(() => `${today.slice(0, 7)}-01`);
     const [to, setTo] = useState(today);
 
@@ -90,12 +93,6 @@ const DateAnalysis = () => {
                         </p>
                     </div>
 
-                    <input
-                        type="month"
-                        value={month}
-                        onChange={(e) => setMonth(e.target.value)}
-                        className="rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-violet-500"
-                    />
                 </div>
 
                 {loadingMonth ? (

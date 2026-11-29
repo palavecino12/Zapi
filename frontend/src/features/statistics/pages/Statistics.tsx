@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 import SummaryCards from "../components/SummaryCards"
 import RevenueChart from "../components/RevenueChart"
@@ -16,7 +16,30 @@ import { ErrorModal } from "../../../shared/components/feedback/ErrorModal"
 import { useStatistics } from "../hooks/useStatistics"
 
 export const Statistics = () => {
-    const [period, setPeriod] = useState<Period>("week")
+    const [period, setPeriod] = useState<Period>(() => {
+        const savedPeriod = localStorage.getItem("statistics-period")
+        if (
+            savedPeriod === "day" ||
+            savedPeriod === "week" ||
+            savedPeriod === "month" ||
+            savedPeriod === "year"
+        ) {
+            return savedPeriod
+        }
+
+        return "week"
+    })
+    const [month, setMonth] = useState(() => {
+        return localStorage.getItem("statistics-month") || new Date().toISOString().slice(0, 7)
+    })
+
+
+    useEffect(() => {
+        localStorage.setItem("statistics-period", period)
+    }, [period])
+    useEffect(() => {
+        localStorage.setItem("statistics-month", month)
+    }, [month])
 
     // Datos reales del backend para el período elegido.
     const { data, loading, error } = useStatistics(period)
@@ -48,6 +71,8 @@ export const Statistics = () => {
                 <PeriodFilter
                     value={period}
                     onChange={setPeriod}
+                    month={month}
+                    onMonthChange={setMonth}
                 />
 
                 {/* Análisis con IA: solo se consulta al tocar el botón, con el período elegido */}
@@ -77,7 +102,7 @@ export const Statistics = () => {
 
                 {/* Análisis mensual por fecha */}
                 {showDateAnalysis && (
-                    <DateAnalysis />
+                    <DateAnalysis month={month} />
                 )}
 
             </main>
