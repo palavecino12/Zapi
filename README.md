@@ -254,6 +254,23 @@ npm run dev
 
 ---
 
+## Backend Java (Spring Boot)
+
+El backend fue migrado a **Java 21 + Spring Boot** en [`backend-java/`](backend-java/README.md). Expone los mismos endpoints que el backend Node.js, con el prefijo `/api`, y agrega los endpoints de **estadísticas** que consume el panel de administración.
+
+```bash
+cd backend-java
+mvnw.cmd spring-boot:run          # con MySQL (configurar backend-java/.env a partir de .env.example)
+mvnw.cmd spring-boot:test-run     # modo demo: H2 en memoria con datos de ejemplo
+mvnw.cmd test                     # tests automatizados
+```
+
+Para que el frontend use el backend Java: `VITE_API_URL=http://localhost:8080/api`.
+
+La documentación técnica, la división para la exposición y las pruebas están en [`docs/`](docs/README.md).
+
+---
+
 ## Estado del proyecto
 
 **En producción.**
