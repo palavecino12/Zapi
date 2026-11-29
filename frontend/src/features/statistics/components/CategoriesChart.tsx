@@ -120,7 +120,7 @@ const CategoriesChart = ({
 
 export default CategoriesChart
 
-// Endpoint futuro:
+// Endpoint (implementado en el backend Java, ver services/statisticsService.ts):
 // GET /api/statistics/categories?period=week
 //
 // Respuesta esperada:

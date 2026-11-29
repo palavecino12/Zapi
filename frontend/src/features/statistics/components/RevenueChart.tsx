@@ -199,7 +199,7 @@ export default RevenueChart
 
 
 // =====================================================
-// ENDPOINT QUE DEBE CONSUMIR ESTE COMPONENTE
+// ENDPOINT QUE CONSUME ESTE COMPONENTE (backend Java)
 // =====================================================
 
 /*

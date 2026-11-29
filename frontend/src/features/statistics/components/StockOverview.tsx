@@ -115,7 +115,7 @@ const StockOverview = ({
 
 export default StockOverview
 
-// Endpoint futuro:
+// Endpoint (implementado en el backend Java, ver services/statisticsService.ts):
 // GET /api/statistics/stock
 //
 // Respuesta esperada:

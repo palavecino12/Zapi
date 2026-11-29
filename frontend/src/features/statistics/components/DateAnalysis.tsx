@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
     BarChart,
     Bar,
@@ -9,7 +9,9 @@ import {
     Tooltip,
     ResponsiveContainer,
 } from "recharts";
-import { salesByDate } from "../moks/sales-by-date.mock";
+import { useMonthAnalysis, useRangeAnalysis } from "../hooks/useDateAnalysis";
+
+const TIME_ZONE = "America/Argentina/Mendoza";
 
 const formatCurrency = (value: number) =>
     new Intl.NumberFormat("es-AR", {
@@ -23,126 +25,36 @@ const parseDate = (date: string) => {
     return new Date(year, month - 1, day);
 };
 
-
-const WEEKDAYS = [
-    "lun",
-    "mar",
-    "mié",
-    "jue",
-    "vie",
-    "sáb",
-    "dom",
-];
+// Fecha de hoy en Argentina con formato YYYY-MM-DD.
+const getToday = () =>
+    new Intl.DateTimeFormat("en-CA", {
+        timeZone: TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).format(new Date());
 
 const DateAnalysis = () => {
-    const [month, setMonth] = useState("2026-11");
-    const [from, setFrom] = useState("2026-11-01");
-    const [to, setTo] = useState("2026-11-20");
+    // Por defecto: el mes actual y el rango "desde el 1 del mes hasta hoy".
+    const [today] = useState(getToday);
+    const [month, setMonth] = useState(() => today.slice(0, 7));
+    const [from, setFrom] = useState(() => `${today.slice(0, 7)}-01`);
+    const [to, setTo] = useState(today);
 
-    // Ventas correspondientes al mes seleccionado
-    const monthSales = useMemo(() => {
-        return salesByDate.filter((item) =>
-            item.date.startsWith(month)
-        );
-    }, [month]);
+    // Promedio por día de la semana y mejores días del mes (calculados por el backend).
+    const {
+        weekdayAverage,
+        bestDays,
+        loading: loadingMonth,
+        error: monthError,
+    } = useMonthAnalysis(month);
 
-    // Ventas correspondientes al rango seleccionado
-    const rangeSales = useMemo(() => {
-        return salesByDate.filter(
-            (item) => item.date >= from && item.date <= to
-        );
-    }, [from, to]);
-
-    // Promedio de ventas por día de la semana
-    const weekdayAverage = useMemo(() => {
-        if (monthSales.length === 0) return [];
-
-        const [year, monthNumber] = month.split("-").map(Number);
-
-        const totals = WEEKDAYS.map((weekday) => ({
-            weekday,
-            revenue: 0,
-            sales: 0,
-            units: 0,
-            days: 0,
-        }));
-
-        // Incluimos los días sin ventas como cero.
-        // Limitamos el cálculo al último día disponible en los datos.
-        const lastRecordedDay = Math.max(
-            ...monthSales.map((item) => parseDate(item.date).getDate())
-        );
-
-        for (let day = 1; day <= lastRecordedDay; day++) {
-            const date = new Date(year, monthNumber - 1, day);
-            // JavaScript: domingo = 0, lunes = 1...
-            // Convertimos el índice para comenzar la semana en lunes.
-            const index = (date.getDay() + 6) % 7;
-
-            const dateString = [
-                year,
-                String(monthNumber).padStart(2, "0"),
-                String(day).padStart(2, "0"),
-            ].join("-");
-
-            const record = monthSales.find(
-                (item) => item.date === dateString
-            );
-
-            totals[index].revenue += record?.revenue ?? 0;
-            totals[index].sales += record?.sales ?? 0;
-            totals[index].units += record?.units ?? 0;
-            totals[index].days += 1;
-        }
-
-        return totals.map((item) => ({
-            weekday: item.weekday,
-            revenue: item.days
-                ? Math.round(item.revenue / item.days)
-                : 0,
-            sales: item.days
-                ? Number((item.sales / item.days).toFixed(1))
-                : 0,
-            units: item.days
-                ? Number((item.units / item.days).toFixed(1))
-                : 0,
-        }));
-    }, [month, monthSales]);
-
-    // Mejor fecha del mes según cada métrica
-    const bestDays = useMemo(() => {
-        if (monthSales.length === 0) return null;
-
-        const bestRevenue = [...monthSales].sort(
-            (a, b) => b.revenue - a.revenue
-        )[0];
-
-        const bestSales = [...monthSales].sort(
-            (a, b) => b.sales - a.sales
-        )[0];
-
-        const bestUnits = [...monthSales].sort(
-            (a, b) => b.units - a.units
-        )[0];
-
-        return {
-            revenue: bestRevenue,
-            sales: bestSales,
-            units: bestUnits,
-        };
-    }, [monthSales]);
-
-    // Totales del rango de fechas
-    const rangeSummary = useMemo(() => {
-        return rangeSales.reduce(
-            (acc, item) => ({
-                revenue: acc.revenue + item.revenue,
-                sales: acc.sales + item.sales,
-                units: acc.units + item.units,
-            }),
-            { revenue: 0, sales: 0, units: 0 }
-        );
-    }, [rangeSales]);
+    // Totales del rango de fechas seleccionado (calculados por el backend).
+    const {
+        range,
+        loading: loadingRange,
+        error: rangeError,
+    } = useRangeAnalysis(from, to);
 
     const formatDate = (date: string) =>
         parseDate(date).toLocaleDateString("es-AR", {
@@ -186,7 +98,13 @@ const DateAnalysis = () => {
                     />
                 </div>
 
-                {bestDays ? (
+                {loadingMonth ? (
+                    <div className="h-80 w-full animate-pulse rounded-lg bg-gray-100" />
+                ) : monthError ? (
+                    <p className="py-8 text-center text-sm text-gray-500">
+                        No pudimos cargar el análisis mensual.
+                    </p>
+                ) : bestDays ? (
                     <>
                         <h4 className="mb-3 text-sm font-semibold text-gray-700">
                             Mejores días de {monthLabel}
@@ -357,19 +275,29 @@ const DateAnalysis = () => {
                     </label>
                 </div>
 
-                {rangeSales.length > 0 ? (
+                {loadingRange ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        {[0, 1, 2].map((item) => (
+                            <div key={item} className="h-[88px] animate-pulse rounded-lg bg-gray-100" />
+                        ))}
+                    </div>
+                ) : rangeError ? (
+                    <p className="py-6 text-center text-sm text-gray-500">
+                        No pudimos cargar el análisis del rango de fechas.
+                    </p>
+                ) : range && range.sales > 0 ? (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <MetricCard
                             title="Ingresos del período"
-                            value={formatCurrency(rangeSummary.revenue)}
+                            value={formatCurrency(range.revenue)}
                         />
                         <MetricCard
                             title="Ventas del período"
-                            value={String(rangeSummary.sales)}
+                            value={String(range.sales)}
                         />
                         <MetricCard
                             title="Unidades vendidas"
-                            value={String(rangeSummary.units)}
+                            value={String(range.units)}
                         />
                     </div>
                 ) : (
@@ -414,7 +342,7 @@ const MetricCard = ({
 export default DateAnalysis;
 
 
-{/*Endpoint	Función
-GET /api/statistics/by-date?from=...&to=...	Ventas por rango de fechas
-GET /api/statistics/weekday-average?month=11&year=2026	Promedio de ventas por día de semana
-GET /api/statistics/best-day?month=11&year=2026	Día con mayores ingresos o ventas */}
+// Endpoints consumidos (backend Java, ver services/statisticsService.ts):
+// GET /api/statistics/by-date?from=YYYY-MM-DD&to=YYYY-MM-DD   Ventas por rango de fechas
+// GET /api/statistics/weekday-average?month=11&year=2026       Promedio de ventas por día de semana
+// GET /api/statistics/best-day?month=11&year=2026              Día con mayores ingresos, ventas y unidades

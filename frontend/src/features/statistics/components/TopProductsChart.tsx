@@ -110,7 +110,7 @@ const TopProductsChart = ({
 
 export default TopProductsChart
 
-// Endpoint futuro:
+// Endpoint (implementado en el backend Java, ver services/statisticsService.ts):
 // GET /api/statistics/top-products?period=week
 //
 // Respuesta esperada:

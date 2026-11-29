@@ -43,7 +43,7 @@ const PeriodFilter = ({ value, onChange }: PeriodFilterProps) => {
 
 export default PeriodFilter
 
-// Endpoint futuro:
+// Endpoint (implementado en el backend Java, ver services/statisticsService.ts):
 // GET /api/statistics/summary?period=week
 // GET /api/statistics/revenue?period=week
 //

@@ -3,29 +3,31 @@ import { useState } from "react"
 import SummaryCards from "../../features/statistics/components/SummaryCards"
 import RevenueChart from "../../features/statistics/components/RevenueChart"
 import PeriodFilter, { type Period } from "../../features/statistics/components/PeriodFilter"
-
-import { summary } from "../../features/statistics/moks/summary.mock"
-import { revenueByPeriod } from "../../features/statistics/moks/revenue.mock"
-
 import TopProductsChart from "../../features/statistics/components/TopProductsChart"
-import { topProducts } from "../../features/statistics/moks/topProducts.mock"
-
+import CategoriesChart from "../../features/statistics/components/CategoriesChart"
 import SaleStatusChart from "../../features/statistics/components/SaleStatusChart"
-import { saleStatus } from "../../features/statistics/moks/saleStatus.mock"
-
 import StockChart from "../../features/statistics/components/StockOverview"
-import { stock } from "../../features/statistics/moks/stock.mock"
-import AdminHeader from "../../components/AdminHeader"
-
 import DateAnalysis from "../../features/statistics/components/DateAnalysis"
+
+import AdminHeader from "../../components/AdminHeader"
+import { ErrorModal } from "../../components/feedback/ErrorModal"
+
+import { useStatistics } from "../../features/statistics/hooks/useStatistics"
 
 export const Statistics = () => {
     const [period, setPeriod] = useState<Period>("week")
+
+    // Datos reales del backend para el período elegido.
+    const { data, loading, error } = useStatistics(period)
 
     const showDateAnalysis = period === "month"
 
     return (
         <div className="min-h-screen bg-gray-50">
+            <ErrorModal
+                error={error ? "No pudimos cargar las estadísticas." : null}
+            />
+
             <AdminHeader title="Estadísticas" />
 
             <main className="px-4 py-6 sm:px-6 space-y-6">
@@ -48,22 +50,26 @@ export const Statistics = () => {
                 />
 
                 {/* Indicadores principales */}
-                <SummaryCards data={summary} />
+                <SummaryCards data={data.summary} loading={loading} />
 
                 {/* Productos más vendidos */}
-                <TopProductsChart data={topProducts} />
+                <TopProductsChart data={data.topProducts} loading={loading} />
 
                 {/* Evolución de ingresos */}
                 <RevenueChart
-                    data={revenueByPeriod[period]}
-                    period={period}
+                    data={data.revenue.data}
+                    period={loading ? period : data.revenue.period}
+                    loading={loading}
                 />
 
+                {/* Ingresos por categoría */}
+                <CategoriesChart data={data.categories} loading={loading} />
+
                 {/* Estado de las ventas */}
-                <SaleStatusChart data={saleStatus} />
+                <SaleStatusChart data={data.saleStatus} loading={loading} />
 
                 {/* Estado del inventario actual */}
-                <StockChart data={stock} />
+                <StockChart data={data.stock} loading={loading} />
 
                 {/* Análisis mensual por fecha */}
                 {showDateAnalysis && (

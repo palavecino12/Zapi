@@ -119,7 +119,7 @@ const SaleStatusChart = ({
 
 export default SaleStatusChart
 
-// Endpoint futuro:
+// Endpoint (implementado en el backend Java, ver services/statisticsService.ts):
 // GET /api/statistics/sale-status?period=week
 //
 // Respuesta esperada:
