@@ -68,6 +68,14 @@ public class ProductService {
                 .toList();
     }
 
+    // Productos activos, con y sin stock -> GET /api/products/active
+    @Transactional(readOnly = true)
+    public List<ProductResponse> getActiveProducts() {
+        return productRepository.findByIsActiveTrue().stream()
+                .map(ProductResponse::from)
+                .toList();
+    }
+
     // Productos ocultos -> GET /api/products/inactive
     @Transactional(readOnly = true)
     public List<ProductResponse> getInactiveProducts() {

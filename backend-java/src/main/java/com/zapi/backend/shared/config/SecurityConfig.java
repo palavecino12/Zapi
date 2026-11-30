@@ -55,7 +55,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
 
                         // --- PRODUCTOS: primero las rutas GET de admin (más específicas)... ---
-                        .requestMatchers(HttpMethod.GET, "/api/products/all", "/api/products/inactive", "/api/products/code/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/products/all", "/api/products/inactive", "/api/products/active", "/api/products/code/*").hasRole("ADMIN")
                         // ...y después las públicas que usa el cliente.
                         .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/*").permitAll()
 

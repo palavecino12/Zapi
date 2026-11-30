@@ -61,6 +61,12 @@ public class ProductController {
         return productService.getAllProducts();
     }
 
+    /** GET /api/products/active: productos activos, incluidos los que no tienen stock. */
+    @GetMapping("/active")
+    public List<ProductResponse> getActiveProducts() {
+        return productService.getActiveProducts();
+    }
+
     /** GET /api/products/inactive: productos ocultos. */
     @GetMapping("/inactive")
     public List<ProductResponse> getInactiveProducts() {
