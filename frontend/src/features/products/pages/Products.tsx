@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EyeOff, Plus } from "lucide-react";
@@ -27,20 +28,22 @@ export function Products() {
     const navigate = useNavigate();
 
     // Custom hooks
-    const { products, error: productsError, loading: productsLoading, refreshProducts } = useGetProducts(getAllProducts);
-    const { hideProduct, error: hideError, loading: hideLoading } = useHideProduct()
+    const {
+        products,
+        error: productsError,
+        loading: productsLoading,
+        refreshProducts
+    } = useGetProducts(getAllProducts);
+
+    const { hideProduct, error: hideError, loading: hideLoading } = useHideProduct();
     const { editProduct, error: updateError, loading: updateLoading } = useUpdateProduct();
     const { restoreProduct, error: restoreError, loading: restoreLoading } = useRestoreProduct();
 
     // LISTA DE PRODUCTOS
 
-    // Estado para ver si mostramos los productos activos o inactivos.
     const [showInactive, setShowInactive] = useState(false);
-
-    // Guarda el texto ingresado en el buscador.
     const [productSearch, setProductSearch] = useState("");
 
-    // Filtra los productos según el texto del buscador y activos o inactivos.
     const filteredProducts = products.filter((product) =>
         product.name.toLowerCase().includes(productSearch.toLowerCase()) &&
         (showInactive ? !product.isActive : product.isActive)
@@ -48,20 +51,16 @@ export function Products() {
 
     // OCULTAR UN PRODUCTO
 
-    // Guarda el código del producto que se quiere ocultar.
     const [productToHide, setProductToHide] = useState<string | null>(null);
 
-    // Busca el producto seleccionado para mostrar su nombre.
     const productPendingHide = products.find(
         (p) => p.code === productToHide
     );
 
-    // Selecciona el producto que se quiere ocultar.
     const handleHide = (code: string) => {
         setProductToHide(code);
     };
 
-    // Confirma el ocultamiento del producto seleccionado.
     const confirmHide = async () => {
         if (productToHide !== null) {
             try {
@@ -72,7 +71,6 @@ export function Products() {
                 }
 
             } catch (error) {
-                // En este caso de error mostrar un modal.
                 console.log(error);
             }
         }
@@ -80,22 +78,18 @@ export function Products() {
         setProductToHide(null);
     };
 
-    //REACTIVAR UN PRODUCTO
+    // REACTIVAR UN PRODUCTO
 
-    //Guarda el código del producto que se quiere restaurar.
     const [productToRestore, setProductToRestore] = useState<string | null>(null);
 
-    //Busca el producto seleccionado para mostrar su nombre.
     const productPendingRestore = products.find(
         (p) => p.code === productToRestore
     );
 
-    //Selecciona el producto que se quiere restaurar.
     const handleActivate = (code: string) => {
         setProductToRestore(code);
     };
 
-    //Confirma la restauración del producto seleccionado.
     const confirmRestore = async () => {
         if (productToRestore !== null) {
             try {
@@ -110,19 +104,16 @@ export function Products() {
         setProductToRestore(null);
     };
 
-    //EDITAR UN PRODUCTO
+    // EDITAR UN PRODUCTO
 
-    //Guarda los datos del producto que se quiere editar (esto es para mostrarlos en el modal).
     const [productToEdit, setProductToEdit] = useState<updateProductDTO | null>(null);
     const [codeToEdit, setCodeToEdit] = useState<string | null>(null);
 
-    //Selecciona el producto que se quiere editar.
     const handleEdit = (code: string, product: updateProductDTO) => {
         setProductToEdit(product);
         setCodeToEdit(code);
     };
 
-    //Al confirmar la edición de un producto:
     const confirmEdit = async (data: updateProductDTO) => {
         if (!codeToEdit) return;
 
@@ -135,13 +126,10 @@ export function Products() {
             refreshProducts();
 
         } catch (error) {
-            // Solo mostramos el error real por consola
-            // ya que le estamos notificando al usuario por un modal.
             console.error("Error al editar el producto:", error);
         }
     };
 
-    //Cierra el modal y limpia el producto seleccionado.
     const handleCloseEdit = () => {
         setProductToEdit(null);
         setCodeToEdit(null);
@@ -160,82 +148,85 @@ export function Products() {
             <ErrorModal error={hideError ? "Error al ocultar el producto." : null} />
             <ErrorModal error={restoreError ? "Error al reactivar el producto." : null} />
 
-            <div className="relative flex min-h-full flex-col bg-white">
+            {/* Contenedor principal */}
+            <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-white">
 
-                {/* Encabezado */}
-                <AdminHeader title="Mis Productos" />
+                {/* Encabezado fijo */}
+                <div className="shrink-0">
+                    <AdminHeader title="Mis Productos" />
+                </div>
 
-                <main className="flex min-h-0 flex-1 flex-col">
+                {/* Buscador y filtro fijos */}
+                <div className="mb-2 flex w-full shrink-0 items-center gap-2 px-2">
 
-                    {/* Buscador y filtro de productos inactivos */}
-                    <div className="flex w-full shrink-0 items-center gap-2 px-2 mb-2">
-
-                        <div className="min-w-0 flex-1">
-                            <ProductSearch setProductSearch={setProductSearch} />
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={() => setShowInactive(prev => !prev)}
-                            title={showInactive ? "Ocultar productos inactivos" : "Mostrar productos inactivos"}
-                            aria-label={showInactive ? "Ocultar productos inactivos" : "Mostrar productos inactivos"}
-                            aria-pressed={showInactive}
-                            className={`flex h-12 w-12 shrink-0 self-center items-center justify-center rounded-xl shadow-sm transition-colors ${showInactive
-                                ? "bg-violet-600 text-white"
-                                : "bg-violet-100 text-violet-600 hover:bg-violet-200"
-                                }`}
-                        >
-                            <EyeOff size={21} />
-                        </button>
+                    <div className="min-w-0 flex-1">
+                        <ProductSearch setProductSearch={setProductSearch} />
                     </div>
 
-                    {!showInactive && !productsLoading && !productsError && (
-                        <p className="mx-2 mb-2 shrink-0 rounded-xl bg-gray-100 px-3 py-2 text-center text-sm text-gray-600">
-                            Estos son los productos que ven tus clientes. Los ocultos y los que no tienen stock no aparecen.
-                        </p>
-                    )}
+                    <button
+                        type="button"
+                        onClick={() => setShowInactive(prev => !prev)}
+                        title={showInactive ? "Ocultar productos inactivos" : "Mostrar productos inactivos"}
+                        aria-label={showInactive ? "Ocultar productos inactivos" : "Mostrar productos inactivos"}
+                        aria-pressed={showInactive}
+                        className={`flex h-12 w-12 shrink-0 self-center items-center justify-center rounded-xl shadow-sm transition-colors ${showInactive
+                                ? "bg-violet-600 text-white"
+                                : "bg-violet-100 text-violet-600 hover:bg-violet-200"
+                            }`}
+                    >
+                        <EyeOff size={21} />
+                    </button>
+                </div>
+
+                {/* Aviso fijo: solo en la vista de activos */}
+                {!showInactive && !productsLoading && !productsError && (
+                    <p className="mx-2 mb-2 shrink-0 rounded-xl bg-gray-100 px-3 py-2 text-center text-sm text-gray-600">
+                        Estos son los productos que ven tus clientes. Los ocultos y los que no tienen stock no aparecen.
+                    </p>
+                )}
+
+                {/* Área desplazable: solamente productos */}
+                <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
 
                     {/* Muestra el contenido según el estado de la petición */}
                     {productsLoading ? (
 
-                        <div className="flex min-h-0 flex-1 items-center justify-center">
+                        <div className="flex h-full min-h-0 items-center justify-center">
                             <Spinner />
                         </div>
 
                     ) : productsError ? (
 
-                        // Mensaje de error.
-                        <div className="flex min-h-0 flex-1 items-center justify-center px-4">
+                        <div className="flex h-full min-h-0 items-center justify-center px-4">
                             <p className="text-center text-gray-500">
                                 No se pudieron cargar los productos.
                             </p>
                         </div>
 
-                    )
-                        : (
+                    ) : (
 
-                            <div className="pb-35">
+                        <div className="pb-35">
+                            <ProductList
+                                products={filteredProducts}
+                                renderItem={(product) => (
+                                    showInactive ? (
+                                        <InactiveProductItem
+                                            product={product}
+                                            onActivate={handleActivate}
+                                        />
+                                    ) : (
+                                        <AdminProductItem
+                                            product={product}
+                                            onEdit={handleEdit}
+                                            onDelete={handleHide}
+                                        />
+                                    )
+                                )}
+                            />
+                        </div>
 
-                                <ProductList
-                                    products={filteredProducts}
-                                    renderItem={(product) => (
-                                        showInactive ? (
-                                            <InactiveProductItem
-                                                product={product}
-                                                onActivate={handleActivate}
-                                            />
-                                        ) : (
-                                            <AdminProductItem
-                                                product={product}
-                                                onEdit={handleEdit}
-                                                onDelete={handleHide}
-                                            />
-                                        )
-                                    )}
-                                />
+                    )}
 
-                            </div>
-                        )}
                 </main>
 
                 {/* Botón para agregar productos */}
@@ -247,7 +238,7 @@ export function Products() {
                     <Plus className="h-6 w-6" />
                 </button>
 
-                {/* Modal para confirmar si ocultar un producto */}
+                {/* Modal para confirmar si ocultar */}
                 <ConfirmModal
                     open={!!productPendingHide}
                     productName={productPendingHide?.name ?? ""}
@@ -256,7 +247,7 @@ export function Products() {
                     onCancel={() => setProductToHide(null)}
                 />
 
-                {/* Modal para confirmar si editar un producto */}
+                {/* Modal para confirmar si restaurar */}
                 <ConfirmModal
                     open={!!productPendingRestore}
                     productName={productPendingRestore?.name ?? ""}
@@ -265,7 +256,7 @@ export function Products() {
                     onCancel={() => setProductToRestore(null)}
                 />
 
-                {/* Modal de edición: solamente existe si hay un producto seleccionado */}
+                {/* Modal de edición */}
                 {productToEdit && (
                     <EditProductModal
                         product={productToEdit}

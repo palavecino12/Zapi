@@ -78,17 +78,19 @@ export function Stock() {
             <ErrorModal error={productsError ? "Lo sentimos, no pudimos cargar los productos." : null} />
             <ErrorModal error={addStockError ? "Error al agregar stock al producto." : null} />
 
-            <div className="relative flex min-h-full flex-col bg-white">
+            <div className="relative flex h-dvh flex-col overflow-hidden bg-white">
 
                 {/* Encabezado */}
                 <AdminHeader title="Stocks" />
 
-                <main className="flex min-h-0 flex-1 flex-col">
+                {/* Buscador */}
+                <div className="mx-auto mb-2 w-full shrink-0 bg-white px-2">
+                    <ProductSearch setProductSearch={setProductSearch} />
+                </div>
 
-                    {/* Buscador */}
-                    <div className="mx-auto mb-2 w-full shrink-0 bg-white px-2">
-                        <ProductSearch setProductSearch={setProductSearch} />
-                    </div>
+                <main className="min-h-0 flex-1 overflow-y-auto">
+
+
 
                     {/* Contenido según el estado de la petición */}
                     {productsLoading ? (

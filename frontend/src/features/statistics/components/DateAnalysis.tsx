@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     BarChart,
     Bar,
@@ -9,7 +9,18 @@ import {
     Tooltip,
     ResponsiveContainer,
 } from "recharts";
-import { useMonthAnalysis, useRangeAnalysis } from "../hooks/useDateAnalysis";
+
+import {
+    getBestDays,
+    getSalesByDate,
+    getWeekdayAverage,
+} from "../services/statisticsService";
+
+import type {
+    BestDays,
+    DateRangeAnalysis,
+    WeekdayAverage,
+} from "../types/statisticsTypes";
 
 const TIME_ZONE = "America/Argentina/Mendoza";
 
@@ -25,7 +36,6 @@ const parseDate = (date: string) => {
     return new Date(year, month - 1, day);
 };
 
-// Fecha de hoy en Argentina con formato YYYY-MM-DD.
 const getToday = () =>
     new Intl.DateTimeFormat("en-CA", {
         timeZone: TIME_ZONE,
@@ -34,27 +44,126 @@ const getToday = () =>
         day: "2-digit",
     }).format(new Date());
 
-const DateAnalysis = () => {
-    // Por defecto: el mes actual y el rango "desde el 1 del mes hasta hoy".
+interface DateAnalysisProps {
+    month: string;
+}
+
+const DateAnalysis = ({ month }: DateAnalysisProps) => {
     const [today] = useState(getToday);
-    const [month, setMonth] = useState(() => today.slice(0, 7));
+
     const [from, setFrom] = useState(() => `${today.slice(0, 7)}-01`);
     const [to, setTo] = useState(today);
 
-    // Promedio por día de la semana y mejores días del mes (calculados por el backend).
-    const {
-        weekdayAverage,
-        bestDays,
-        loading: loadingMonth,
-        error: monthError,
-    } = useMonthAnalysis(month);
+    // Estados del análisis mensual.
+    const [weekdayAverage, setWeekdayAverage] = useState<WeekdayAverage[]>([]);
+    const [bestDays, setBestDays] = useState<BestDays | null>(null);
+    const [loadingMonth, setLoadingMonth] = useState(false);
+    const [monthError, setMonthError] = useState(false);
 
-    // Totales del rango de fechas seleccionado (calculados por el backend).
-    const {
-        range,
-        loading: loadingRange,
-        error: rangeError,
-    } = useRangeAnalysis(from, to);
+    // Estados del análisis por rango.
+    const [range, setRange] = useState<DateRangeAnalysis | null>(null);
+    const [loadingRange, setLoadingRange] = useState(false);
+    const [rangeError, setRangeError] = useState(false);
+
+    // Consulta del análisis mensual.
+    useEffect(() => {
+        const [year, monthNumber] = month.split("-").map(Number);
+        const controller = new AbortController();
+
+        const fetchMonth = async () => {
+            if (!year || !monthNumber || monthNumber < 1 || monthNumber > 12) {
+                setWeekdayAverage([]);
+                setBestDays(null);
+                setLoadingMonth(false);
+                setMonthError(false);
+                return;
+            }
+
+            setLoadingMonth(true);
+            setMonthError(false);
+
+            try {
+                const [average, best] = await Promise.all([
+                    getWeekdayAverage(monthNumber, year, controller.signal),
+                    getBestDays(monthNumber, year, controller.signal),
+                ]);
+
+                if (controller.signal.aborted) return;
+
+                setWeekdayAverage(average);
+
+                setBestDays(
+                    best.revenue && best.sales && best.units
+                        ? best
+                        : null
+                );
+
+            } catch (error) {
+                if (controller.signal.aborted) return;
+
+                console.error("Error al cargar el análisis mensual:", error);
+
+                setMonthError(true);
+                setWeekdayAverage([]);
+                setBestDays(null);
+
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoadingMonth(false);
+                }
+            }
+        };
+
+        fetchMonth();
+
+        return () => controller.abort();
+    }, [month]);
+
+    // Consulta del análisis por rango de fechas.
+    useEffect(() => {
+        const controller = new AbortController();
+
+        const fetchRange = async () => {
+            if (!from || !to || from > to) {
+                setRange(null);
+                setLoadingRange(false);
+                setRangeError(false);
+                return;
+            }
+
+            setLoadingRange(true);
+            setRangeError(false);
+
+            try {
+                const result = await getSalesByDate(
+                    from,
+                    to,
+                    controller.signal
+                );
+
+                if (controller.signal.aborted) return;
+
+                setRange(result);
+
+            } catch (error) {
+                if (controller.signal.aborted) return;
+
+                console.error("Error al cargar el análisis por rango:", error);
+
+                setRangeError(true);
+                setRange(null);
+
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoadingRange(false);
+                }
+            }
+        };
+
+        fetchRange();
+
+        return () => controller.abort();
+    }, [from, to]);
 
     const formatDate = (date: string) =>
         parseDate(date).toLocaleDateString("es-AR", {
@@ -62,10 +171,12 @@ const DateAnalysis = () => {
             month: "long",
         });
 
-    const monthLabel = parseDate(`${month}-01`).toLocaleDateString(
-        "es-AR",
-        { month: "long", year: "numeric" }
-    );
+    const monthLabel = month
+        ? parseDate(`${month}-01`).toLocaleDateString("es-AR", {
+            month: "long",
+            year: "numeric",
+        })
+        : "";
 
     return (
         <section className="mt-8 space-y-6">
@@ -80,22 +191,13 @@ const DateAnalysis = () => {
 
             {/* Análisis mensual */}
             <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h3 className="font-semibold text-gray-800">
-                            Análisis mensual
-                        </h3>
-                        <p className="text-sm text-gray-500">
-                            Mejor día y promedio por día de la semana.
-                        </p>
-                    </div>
-
-                    <input
-                        type="month"
-                        value={month}
-                        onChange={(e) => setMonth(e.target.value)}
-                        className="rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-violet-500"
-                    />
+                <div className="mb-5">
+                    <h3 className="font-semibold text-gray-800">
+                        Análisis mensual
+                    </h3>
+                    <p className="text-sm text-gray-500">
+                        Mejor día y promedio por día de la semana.
+                    </p>
                 </div>
 
                 {loadingMonth ? (
@@ -112,21 +214,33 @@ const DateAnalysis = () => {
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                             <BestDay
-                                title="Mayor ingreso"
-                                date={formatDate(bestDays.revenue.date)}
-                                value={formatCurrency(bestDays.revenue.revenue)}
+                                title="Mejor día en ingresos"
+                                date={bestDays.revenue?.date ?? "Sin datos"}
+                                value={
+                                    bestDays.revenue
+                                        ? formatCurrency(bestDays.revenue.revenue)
+                                        : "Sin datos"
+                                }
                             />
 
                             <BestDay
-                                title="Más ventas"
-                                date={formatDate(bestDays.sales.date)}
-                                value={`${bestDays.sales.sales} ventas`}
+                                title="Mejor día en ventas"
+                                date={bestDays.sales?.date ?? "Sin datos"}
+                                value={
+                                    bestDays.sales
+                                        ? String(bestDays.sales.sales)
+                                        : "Sin datos"
+                                }
                             />
 
                             <BestDay
-                                title="Más unidades"
-                                date={formatDate(bestDays.units.date)}
-                                value={`${bestDays.units.units} unidades`}
+                                title="Mejor día en unidades vendidas"
+                                date={bestDays.units?.date ?? "Sin datos"}
+                                value={
+                                    bestDays.units
+                                        ? String(bestDays.units.units)
+                                        : "Sin datos"
+                                }
                             />
                         </div>
 
@@ -134,17 +248,22 @@ const DateAnalysis = () => {
                             <h4 className="mb-1 font-semibold text-gray-800">
                                 Promedio de ingresos por día de la semana
                             </h4>
+
                             <p className="mb-4 text-sm text-gray-500">
                                 Promedio de ingresos de cada lunes, martes, etc.
                             </p>
-
 
                             <div className="mt-6">
                                 <div className="h-80 w-full sm:h-96">
                                     <ResponsiveContainer width="100%" height="100%">
                                         <BarChart
                                             data={weekdayAverage}
-                                            margin={{ top: 20, right: 12, left: 8, bottom: 12 }}
+                                            margin={{
+                                                top: 20,
+                                                right: 12,
+                                                left: 8,
+                                                bottom: 12,
+                                            }}
                                             barCategoryGap="25%"
                                         >
                                             <CartesianGrid
@@ -155,7 +274,10 @@ const DateAnalysis = () => {
 
                                             <XAxis
                                                 dataKey="weekday"
-                                                tick={{ fontSize: 12, fill: "#6b7280" }}
+                                                tick={{
+                                                    fontSize: 12,
+                                                    fill: "#6b7280",
+                                                }}
                                                 tickLine={false}
                                                 axisLine={false}
                                                 tickMargin={12}
@@ -167,7 +289,10 @@ const DateAnalysis = () => {
                                                 tickFormatter={(value) =>
                                                     `$${(value / 1000).toFixed(0)}k`
                                                 }
-                                                tick={{ fontSize: 11, fill: "#6b7280" }}
+                                                tick={{
+                                                    fontSize: 11,
+                                                    fill: "#6b7280",
+                                                }}
                                                 tickLine={false}
                                                 axisLine={false}
                                             />
@@ -177,11 +302,14 @@ const DateAnalysis = () => {
                                                     formatCurrency(Number(value)),
                                                     "Ingresos promedio",
                                                 ]}
-                                                labelFormatter={(label) => `Día: ${label}`}
+                                                labelFormatter={(label) =>
+                                                    `Día: ${label}`
+                                                }
                                                 contentStyle={{
                                                     borderRadius: "12px",
                                                     border: "1px solid #e5e7eb",
-                                                    boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                                                    boxShadow:
+                                                        "0 4px 12px rgba(0,0,0,0.08)",
                                                 }}
                                             />
 
@@ -197,17 +325,23 @@ const DateAnalysis = () => {
                                 </div>
                             </div>
 
-
                             <div className="mt-5 overflow-x-auto">
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="border-b text-left text-gray-500">
                                             <th className="py-3">Día</th>
-                                            <th className="py-3 text-right">Ingresos promedio</th>
-                                            <th className="py-3 text-right">Ventas promedio</th>
-                                            <th className="py-3 text-right">Unidades promedio</th>
+                                            <th className="py-3 text-right">
+                                                Ingresos promedio
+                                            </th>
+                                            <th className="py-3 text-right">
+                                                Ventas promedio
+                                            </th>
+                                            <th className="py-3 text-right">
+                                                Unidades promedio
+                                            </th>
                                         </tr>
                                     </thead>
+
                                     <tbody>
                                         {weekdayAverage.map((item) => (
                                             <tr
@@ -278,7 +412,10 @@ const DateAnalysis = () => {
                 {loadingRange ? (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         {[0, 1, 2].map((item) => (
-                            <div key={item} className="h-[88px] animate-pulse rounded-lg bg-gray-100" />
+                            <div
+                                key={item}
+                                className="h-[88px] animate-pulse rounded-lg bg-gray-100"
+                            />
                         ))}
                     </div>
                 ) : rangeError ? (
@@ -340,9 +477,3 @@ const MetricCard = ({
 );
 
 export default DateAnalysis;
-
-
-// Endpoints consumidos (backend Java, ver services/statisticsService.ts):
-// GET /api/statistics/by-date?from=YYYY-MM-DD&to=YYYY-MM-DD   Ventas por rango de fechas
-// GET /api/statistics/weekday-average?month=11&year=2026       Promedio de ventas por día de semana
-// GET /api/statistics/best-day?month=11&year=2026              Día con mayores ingresos, ventas y unidades

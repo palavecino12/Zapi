@@ -41,7 +41,7 @@ function AdminHeader({ title = "Administración" }: Props) {
     };
 
     return (
-        <header className="mb-3 w-full border-b-2 border-violet-200 bg-white px-4 py-4 shadow-sm">
+        <header className="sticky top-0 z-40 mb-3 w-full border-b-2 border-violet-200 bg-white px-4 py-4 shadow-sm">
             <div className="grid grid-cols-[1fr_auto_1fr] items-center">
                 <div />
 
