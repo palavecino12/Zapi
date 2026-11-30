@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import type { Product } from "../types/productType";
 
 //Este es un hook reutilizable, le tengo que pasar el service necesario.
-//Son 3 tipos de service los que acepta: getProducts, getProducts y getProducts.
+//Services que se le pueden pasar: getProducts, getAllProducts, getInactiveProducts y getActiveProducts.
 
 type GetProductsFunction = () => Promise<Product[]>;
 
@@ -26,7 +26,7 @@ export const useGetProducts = (getProductsFn: GetProductsFunction) => {
                 const data = await getProductsFn();
                 setProducts(data);
             } catch (error) {
-                const message = error instanceof Error? error.message: "Error al obtener los productos";
+                const message = error instanceof Error ? error.message : "Error al obtener los productos";
 
                 setError(message);
             } finally {

@@ -10,16 +10,16 @@ import { Loading } from "../../../shared/components/feedback/Loading";
 import { useGetProducts } from "../../products/hooks/useGetProducts";
 import { ReviewStockItem } from "../components/ReviewStockItem";
 import { ProductList } from "../../products/components/ProductList";
-import { getProducts } from "../../products/services/productServices";
 import { useReviewStock } from "../hooks/useReviewStock";
 import AdminHeader from "../../../shared/components/AdminHeader";
+import { getActiveProducts } from "../../products/services/productServices";
 
 export function ReviewStock() {
 
   const navigate = useNavigate();
 
   // Custom hooks
-  const { products, error: productsError, loading: productsLoading } = useGetProducts(getProducts);
+  const { products, error: productsError, loading: productsLoading } = useGetProducts(getActiveProducts);
   const { reviewProducts, error: reviewError, loading: reviewLoading } = useReviewStock();
 
   // Guarda las cantidades físicas ingresadas para cada producto.

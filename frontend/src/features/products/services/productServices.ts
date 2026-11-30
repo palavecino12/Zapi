@@ -75,6 +75,25 @@ export const getAllProducts = async (): Promise<Product[]> => {
     return products;
 };
 
+//Service para traer los productos activos, con y sin stock
+export const getActiveProducts = async (): Promise<Product[]> => {
+
+    const url = `${productsUrl}/active`;
+
+    const response = await authFetch(url);
+
+    if (!response.ok) {
+        const errorResponse = await response.json();
+        throw new Error(
+            errorResponse.message || "Error desconocido al obtener los productos activos"
+        );
+    }
+
+    const products: Product[] = await response.json();
+
+    return products;
+};
+
 //Service para traer únicamente los productos inactivos
 export const getInactiveProducts = async (): Promise<Product[]> => {
 

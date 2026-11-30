@@ -12,16 +12,16 @@ import { Loading } from "../../../shared/components/feedback/Loading";
 
 // Hooks
 import { useGetProducts } from "../../products/hooks/useGetProducts";
-import { getProducts } from "../../products/services/productServices";
 import { useAddStock } from "../hooks/useAddStock";
 import AdminHeader from "../../../shared/components/AdminHeader";
+import { getActiveProducts } from "../../products/services/productServices";
 
 export function Stock() {
 
     const navigate = useNavigate();
 
     // Custom hooks
-    const { products, error: productsError, loading: productsLoading, refreshProducts } = useGetProducts(getProducts);
+    const { products, error: productsError, loading: productsLoading, refreshProducts } = useGetProducts(getActiveProducts);
     const { addProductStock, error: addStockError, loading: addStockLoading } = useAddStock();
 
     // LISTA DE PRODUCTOS

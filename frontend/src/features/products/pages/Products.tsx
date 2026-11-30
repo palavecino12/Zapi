@@ -189,6 +189,12 @@ export function Products() {
                         </button>
                     </div>
 
+                    {!showInactive && !productsLoading && !productsError && (
+                        <p className="mx-2 mb-2 shrink-0 rounded-xl bg-gray-100 px-3 py-2 text-center text-sm text-gray-600">
+                            Estos son los productos que ven tus clientes. Los ocultos y los que no tienen stock no aparecen.
+                        </p>
+                    )}
+
                     {/* Muestra el contenido según el estado de la petición */}
                     {productsLoading ? (
 
