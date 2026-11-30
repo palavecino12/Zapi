@@ -38,6 +38,8 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
     List<Product> findByIsActiveTrue();
 
+    List<Product> findByStockGreaterThanEqual(Integer stock);
+
     List<Product> findByIsActiveFalse();
 
     Optional<Product> findByCodeAndIsActiveFalse(String code);

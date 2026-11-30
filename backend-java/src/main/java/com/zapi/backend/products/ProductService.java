@@ -60,10 +60,10 @@ public class ProductService {
 
     // ===================== ADMINISTRADOR =====================
 
-    //Traer productos (activos e inactivos) -> GET /api/products/all
+    //Traer productos (activos e inactivos y con stock mayor a cero) -> GET /api/products/all
     @Transactional(readOnly = true)
     public List<ProductResponse> getAllProducts() {
-        return productRepository.findAll().stream()
+        return productRepository.findByStockGreaterThanEqual(1).stream()
                 .map(ProductResponse::from)
                 .toList();
     }
