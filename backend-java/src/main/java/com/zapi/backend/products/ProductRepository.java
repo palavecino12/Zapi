@@ -36,6 +36,8 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
     // --- ADMINISTRADOR ---
 
+    List<Product> findByIsActiveTrue();
+
     List<Product> findByIsActiveFalse();
 
     Optional<Product> findByCodeAndIsActiveFalse(String code);
