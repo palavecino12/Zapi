@@ -109,3 +109,10 @@ export const Statistics = () => {
         </div>
     )
 }
+
+
+
+
+/**tengo que corregir el periodo que aparece a la izquierda de seleccionar el mes, y que configura que el mes que seleccione sea las estadisticas que te muestra
+ * 
+ */
