@@ -165,12 +165,6 @@ const DateAnalysis = ({ month }: DateAnalysisProps) => {
         return () => controller.abort();
     }, [from, to]);
 
-    const formatDate = (date: string) =>
-        parseDate(date).toLocaleDateString("es-AR", {
-            day: "2-digit",
-            month: "long",
-        });
-
     const monthLabel = month
         ? parseDate(`${month}-01`).toLocaleDateString("es-AR", {
             month: "long",
