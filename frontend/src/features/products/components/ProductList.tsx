@@ -1,3 +1,4 @@
+
 import type { ReactNode } from "react";
 import type { Product } from "../types/productType";
 
@@ -8,17 +9,21 @@ interface ProductListProps {
     emptyMessage?: string;
 }
 
-export const ProductList = ({ products, renderItem, emptyMessage = "No se encontraron productos." }: ProductListProps) => {
+export const ProductList = ({
+    products,
+    renderItem,
+    emptyMessage = "No se encontraron productos."
+}: ProductListProps) => {
     return (
-        <div className="flex w-full flex-col">
+        <div className="grid w-full grid-cols-1 gap-2 md:grid-cols-2 md:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
             {products.length > 0 ? (
                 products.map((product) => (
-                    <div key={product.id}>
+                    <div key={product.id} className="min-w-0">
                         {renderItem(product)}
                     </div>
                 ))
             ) : (
-                <p className="py-8 text-center text-sm text-gray-500">
+                <p className="col-span-full py-8 text-center text-sm text-gray-500">
                     {emptyMessage}
                 </p>
             )}

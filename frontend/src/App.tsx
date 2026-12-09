@@ -1,9 +1,4 @@
-
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { useEffect } from "react";
-
-import AOS from "aos";
-import "aos/dist/aos.css";
 
 import "@fontsource/poppins/600.css";
 import "@fontsource/poppins/700.css";
@@ -36,13 +31,6 @@ import { ProtectedRoute } from "./features/auth/components/ProtectedRoute";
 import { SalesHistory } from "./features/sales/pages/SalesHistory";
 
 function App() {
-    useEffect(() => {
-        AOS.init({
-            duration: 800,
-            once: true,
-        });
-    }, []);
-
     return (
         <BrowserRouter>
             <Routes>
@@ -57,7 +45,6 @@ function App() {
                 <Route path="/success" element={<SuccessFeedback />} />
                 <Route path="/error" element={<ErrorFeedback />} />
                 <Route path="/loading" element={<Loading />} />
-
 
                 {/* Admin */}
                 <Route path="/admin">
@@ -86,7 +73,6 @@ function App() {
 
                     </Route>
                 </Route>
-
 
                 {/* Test */}
                 <Route path="/test" element={<Navbar />} />

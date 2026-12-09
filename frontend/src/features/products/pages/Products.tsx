@@ -149,46 +149,61 @@ export function Products() {
             <ErrorModal error={restoreError ? "Error al reactivar el producto." : null} />
 
             {/* Contenedor principal */}
-            <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-white">
+            <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-white md:bg-gray-50">
 
-                {/* Encabezado fijo */}
+                {/* Encabezado */}
                 <div className="shrink-0">
                     <AdminHeader title="Mis Productos" />
                 </div>
 
-                {/* Buscador y filtro fijos */}
-                <div className="mb-2 flex w-full shrink-0 items-center gap-2 px-2">
+                {/* Buscador, filtro y botón de agregar */}
+                <div className="mt-2 mb-2 flex w-full shrink-0 items-center justify-center gap-2 px-2 md:mx-auto md:mt-4 md:mb-5 md:max-w-7xl md:gap-3 md:px-6">
 
-                    <div className="min-w-0 flex-1">
+                    {/* Buscador */}
+                    <div className="min-w-0 flex-1 md:w-full md:max-w-xl md:flex-none">
                         <ProductSearch setProductSearch={setProductSearch} />
                     </div>
 
+                    {/* Mostrar / ocultar inactivos */}
                     <button
                         type="button"
                         onClick={() => setShowInactive(prev => !prev)}
                         title={showInactive ? "Ocultar productos inactivos" : "Mostrar productos inactivos"}
                         aria-label={showInactive ? "Ocultar productos inactivos" : "Mostrar productos inactivos"}
                         aria-pressed={showInactive}
-                        className={`flex h-12 w-12 shrink-0 self-center items-center justify-center rounded-xl shadow-sm transition-colors ${showInactive
-                                ? "bg-violet-600 text-white"
-                                : "bg-violet-100 text-violet-600 hover:bg-violet-200"
-                            }`}
+                        className={`flex h-12 w-12 shrink-0 self-center items-center justify-center rounded-xl shadow-sm transition-all duration-200 md:h-11 md:w-11 md:cursor-pointer md:hover:scale-105 md:hover:shadow-md ${
+    showInactive
+        ? "bg-violet-600 text-white md:hover:bg-violet-700"
+        : "bg-violet-100 text-violet-600 md:hover:bg-violet-200"
+}`}
                     >
                         <EyeOff size={21} />
                     </button>
+
+                    {/* Agregar producto */}
+                    <button
+                        type="button"
+                        className="fixed bottom-20 right-6 z-50 flex items-center justify-center rounded-full bg-violet-600 p-4 text-white shadow-lg transition-all hover:bg-violet-700 active:scale-95 md:static md:ml-1 md:shrink-0 md:gap-2 md:rounded-xl md:px-5 md:py-3 md:shadow-md"
+                        onClick={() => navigate("/admin/add-product")}
+                        aria-label="Agregar producto"
+                    >
+                        <Plus className="h-6 w-6" />
+                        <span className="hidden md:inline">
+                            Agregar producto
+                        </span>
+                    </button>
                 </div>
 
-                {/* Aviso fijo: solo en la vista de activos */}
+                {/* Aviso informativo */}
                 {!showInactive && !productsLoading && !productsError && (
-                    <p className="mx-2 mb-2 shrink-0 rounded-xl bg-gray-100 px-3 py-2 text-center text-sm text-gray-600">
+                    <p className="mx-2 mb-2 shrink-0 rounded-xl bg-gray-100 px-3 py-2 text-center text-sm text-gray-600 md:mx-auto md:mb-5 md:max-w-7xl md:px-6 md:text-left">
                         Estos son los productos que ven tus clientes. Los ocultos y los que no tienen stock no aparecen.
                     </p>
                 )}
 
-                {/* Área desplazable: solamente productos */}
+                {/* Área desplazable: productos */}
                 <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
 
-                    {/* Muestra el contenido según el estado de la petición */}
                     {productsLoading ? (
 
                         <div className="flex h-full min-h-0 items-center justify-center">
@@ -205,7 +220,7 @@ export function Products() {
 
                     ) : (
 
-                        <div className="pb-35">
+                        <div className="mx-auto w-full pb-35 md:max-w-7xl md:px-4 md:pb-8">
                             <ProductList
                                 products={filteredProducts}
                                 renderItem={(product) => (
@@ -228,15 +243,6 @@ export function Products() {
                     )}
 
                 </main>
-
-                {/* Botón para agregar productos */}
-                <button
-                    className="fixed bottom-20 right-6 z-50 flex items-center justify-center rounded-full bg-violet-600 p-4 text-white shadow-lg transition-all hover:bg-violet-700 active:scale-95"
-                    onClick={() => navigate("/admin/add-product")}
-                    aria-label="Agregar producto"
-                >
-                    <Plus className="h-6 w-6" />
-                </button>
 
                 {/* Modal para confirmar si ocultar */}
                 <ConfirmModal

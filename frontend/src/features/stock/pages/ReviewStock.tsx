@@ -43,12 +43,12 @@ export function ReviewStock() {
 
     // Seleccionamos únicamente los productos que tienen una cantidad ingresada.
     const reviewedProducts = products.filter((product) =>
-        amounts[product.id] !== undefined &&
-        amounts[product.id].trim() !== ""
-      ).map((product) => ({
-        code: product.code,
-        physicalStock: Number(amounts[product.id]),
-      }));
+      amounts[product.id] !== undefined &&
+      amounts[product.id].trim() !== ""
+    ).map((product) => ({
+      code: product.code,
+      physicalStock: Number(amounts[product.id]),
+    }));
 
     // Evitamos enviar una revisión sin productos.
     if (reviewedProducts.length === 0) {
@@ -125,8 +125,9 @@ export function ReviewStock() {
 
           ) : (
 
+
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <div className="mx-auto w-full max-w-md">
+              <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6 md:py-8">
 
                 <ProductList
                   products={products}
@@ -142,10 +143,10 @@ export function ReviewStock() {
                   )}
                 />
 
-                {/* Botón para enviar los productos revisados. */}
                 {products.length > 0 && (
-                  <div className="px-2 py-5 w-full flex justify-center">
+                  <div className="flex justify-center py-8 md:py-10">
                     <Button
+                      className="flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-violet-600 px-15 py-3 text-white shadow-md transition-all duration-200 active:scale-95 hover:scale-105 hover:bg-violet-700 hover:shadow-lg"
                       variant="primario"
                       onClick={handleAccept}
                     >
@@ -156,6 +157,7 @@ export function ReviewStock() {
 
               </div>
             </div>
+
 
           )}
 

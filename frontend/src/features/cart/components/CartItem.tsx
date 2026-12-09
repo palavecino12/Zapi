@@ -1,7 +1,6 @@
-
 import { Trash2 } from "lucide-react";
-import { useEffect } from "react";
-import { useSpring, animated } from "@react-spring/web";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { useCart } from "../hooks/useCart";
 import type { CartItemType } from "../types/cartType";
 
@@ -11,53 +10,25 @@ type CartItemProps = {
 
 export const CartItem = ({ product }: CartItemProps) => {
     const { removeItem, updateQuantity } = useCart();
-
-    // Animación de entrada
-    const [spring, api] = useSpring(() => ({
-        from: {
-            opacity: 0,
-            x: -100,
-            scale: 0.95,
-        },
-        config: {
-            tension: 220,
-            friction: 22,
-        },
-    }));
-
-    useEffect(() => {
-        api.start({
-            opacity: 1,
-            x: 0,
-            scale: 1,
-        });
-    }, [api]);
+    const [isRemoving, setIsRemoving] = useState(false);
 
     const handleRemove = () => {
-        // Animación de salida
-        api.start({
-            opacity: 0,
-            x: 300,
-            scale: 0.95,
-            config: {
-                tension: 220,
-                friction: 22,
-            },
-        });
-
-        // Eliminar después de la animación
-        setTimeout(() => {
-            removeItem(product.id);
-        }, 350);
+        if (isRemoving) return;
+        setIsRemoving(true);
     };
 
     return (
-        <animated.div
-            style={{
-                opacity: spring.opacity,
-                transform: spring.x.to(
-                    (x) => `translate3d(${x}px, 0, 0) scale(${spring.scale.get()})`
-                ),
+        <motion.div
+            initial={{ opacity: 0, x: -100, scale: 0.95 }}
+            animate={
+                isRemoving
+                    ? { opacity: 0, x: 300, scale: 0.95 }
+                    : { opacity: 1, x: 0, scale: 1 }
+            }
+            transition={{ type: "spring", stiffness: 220, damping: 22 }}
+            onAnimationComplete={() => {
+                // Eliminar recién cuando terminó la animación de salida
+                if (isRemoving) removeItem(product.id);
             }}
             className="w-screen px-2 py-1"
         >
@@ -118,7 +89,6 @@ export const CartItem = ({ product }: CartItemProps) => {
 
                 </div>
             </div>
-        </animated.div>
+        </motion.div>
     );
 };
-

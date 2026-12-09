@@ -1,118 +1,66 @@
-import Aos from "aos";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSpring, animated } from "@react-spring/web";
+import { motion, useAnimate } from "framer-motion";
+
+const springIn = { type: "spring", stiffness: 280, damping: 20 } as const;
+const springOut = { type: "spring", stiffness: 300, damping: 22 } as const;
 
 export default function Home() {
   const navigate = useNavigate();
-
-  //Movimiento del grupo completo (Z + API)
-  const [groupSpring, groupApi] = useSpring(() => ({
-    from: {
-      x: 65, // La Z comienza centrada
-    },
-  }));
-
-  //Animación del texto
-  const [textSpring, textApi] = useSpring(() => ({
-    from: {
-      x: 0,
-      opacity: 0,
-    },
-  }));
+  const [scope, animate] = useAnimate();
 
   useEffect(() => {
-    Aos.init();
+    const controls = animate([
+      // Aparece API y el grupo se mueve al centro
+      ["[data-group]", { x: 0 }, { ...springIn, at: 0.3 }],
+      ["[data-text]", { opacity: 1, x: 115 }, { ...springIn, at: 0.3 }],
 
-    groupApi.start({
-      to: async (next) => {
-        // Espera a que aparezca el logo (más corto)
-        await next({
-          delay: 300,
-        });
+      // Pausa de 1.2s leyendo "ZAPI", después vuelve a quedar solo la Z
+      ["[data-group]", { x: 65 }, { ...springOut, at: "+1.2" }],
+      ["[data-text]", { opacity: 0, x: 0 }, { ...springOut, at: "<" }],
+    ]);
 
-        // Mientras aparece API, todo el grupo se mueve al centro (más rápido)
-        await next({
-          x: 0,
-          config: {
-            tension: 280,
-            friction: 20,
-          },
-        });
+    const timer = setTimeout(() => navigate("/cart"), 2600);
 
-        // Se lee "ZAPI" por 1 a 2 segundos
-        await next({
-          delay: 1200,
-        });
-
-        // Al desaparecer API, vuelve a quedar solo la Z centrada (más rápido)
-        await next({
-          x: 65,
-          config: {
-            tension: 300,
-            friction: 22,
-          },
-        });
-      },
-    });
-
-    textApi.start({
-      to: async (next) => {
-        await next({
-          delay: 300,
-          opacity: 1,
-          x: 115,
-          config: {
-            tension: 280,
-            friction: 20,
-          },
-        });
-
-        await next({
-          delay: 1200,
-          opacity: 0,
-          x: 0,
-          config: {
-            tension: 300,
-            friction: 22,
-          },
-        });
-      },
-    });
-
-    const timer = setTimeout(() => {
-      navigate("/cart");
-    }, 2600);
-
-    return () => clearTimeout(timer);
-  }, [navigate, groupApi, textApi]);
+    return () => {
+      controls.stop();
+      clearTimeout(timer);
+    };
+  }, [animate, navigate]);
 
   return (
-    <div className="w-full h-dvh bg-violet-600 flex items-center justify-center overflow-hidden">
-      <animated.div
-        style={groupSpring}
+    <div
+      ref={scope}
+      className="w-full h-dvh bg-violet-600 flex items-center justify-center overflow-hidden"
+    >
+      <motion.div
+        data-group
+        initial={{ x: 65 }}
         className="relative w-[260px] h-32"
       >
         {/* Texto API */}
-        <animated.div
-          style={textSpring}
+        <motion.div
+          data-text
+          initial={{ x: 0, opacity: 0 }}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-0 flex items-center h-full text-white text-6xl font-semibold tracking-[-0.06em] font-[Poppins] select-none"
         >
           API
-        </animated.div>
+        </motion.div>
 
-        {/* Logo */}
-        <div
-          data-aos="zoom-in"
-          className="absolute left-0 z-10 w-32 h-32 "
+        {/* Logo (reemplaza data-aos="zoom-in") */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.6 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4 }}
+          className="absolute left-0 z-10 w-32 h-32"
         >
           <img
             src="/logo.png"
             className="w-full h-full object-contain select-none"
             alt="Logo"
           />
-        </div>
-      </animated.div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

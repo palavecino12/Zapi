@@ -1,3 +1,4 @@
+
 import { Search } from "lucide-react";
 
 interface props {
@@ -12,7 +13,7 @@ export const ProductSearch = ({ setProductSearch }: props) => {
             <input
                 type="text"
                 placeholder="Buscar producto..."
-                className="h-11 peer w-full rounded-xl border border-gray-200 bg-white pl-11 text-base text-gray-800 shadow-md outline-none transition-all duration-200 placeholder:text-gray-400 focus:border-violet-600 focus:ring-2 focus:ring-violet-100"
+                className="peer h-11 w-full rounded-xl border border-gray-200 bg-white pl-11 text-base text-gray-800 shadow-md outline-none transition-all duration-200 placeholder:text-gray-400 focus:border-violet-600 focus:ring-2 focus:ring-violet-100 md:h-12 md:shadow-sm md:hover:border-violet-300 md:focus:shadow-md"
                 onChange={(e) => {
                     const value = e.target.value.trim();
 
