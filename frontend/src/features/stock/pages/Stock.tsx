@@ -1,25 +1,18 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 // Componentes
-import { ProductSearch } from "../../products/components/ProductSearch";
-import { StockItem } from "../components/StockItem";
-import { ProductList } from "../../products/components/ProductList";
-import { Spinner } from "../../../shared/components/feedback/Spinner";
 import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
 import { Loading } from "../../../shared/components/feedback/Loading";
+import AdminHeader from "../../../shared/components/AdminHeader";
+import { StockTable } from "../components/StockTable";
 
 // Hooks
 import { useGetProducts } from "../../products/hooks/useGetProducts";
 import { useAddStock } from "../hooks/useAddStock";
-import AdminHeader from "../../../shared/components/AdminHeader";
 import { getActiveProducts } from "../../products/services/productServices";
-import { ClipboardCheck } from "lucide-react";
 
 export function Stock() {
-
-    const navigate = useNavigate();
 
     // Custom hooks
     const {
@@ -83,6 +76,7 @@ export function Stock() {
             <ErrorModal
                 error={productsError ? "Lo sentimos, no pudimos cargar los productos." : null}
             />
+
             <ErrorModal
                 error={addStockError ? "Error al agregar stock al producto." : null}
             />
@@ -95,63 +89,26 @@ export function Stock() {
                     <AdminHeader title="Stocks" />
                 </div>
 
-                {/* Buscador y botón Revisar Stock */}
-                <div className="mt-2 mb-2 flex w-full shrink-0 items-center justify-center gap-2 px-2 md:mx-auto md:mt-4 md:mb-5 md:max-w-7xl md:gap-3 md:px-6">
-
-                    {/* Buscador */}
-                    <div className="min-w-0 flex-1 md:w-full md:max-w-xl md:flex-none">
-                        <ProductSearch setProductSearch={setProductSearch} />
-                    </div>
-
-                    {/* Botón Revisar Stock */}
-                    <button
-                        type="button"
-                        className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-violet-600 px-16 py-3 text-white shadow-lg transition-all duration-200 active:scale-95 md:static md:ml-1 md:translate-x-0 md:shrink-0 md:cursor-pointer md:px-5 md:shadow-md md:hover:scale-105 md:hover:bg-violet-700 md:hover:shadow-lg"
-                        onClick={() => navigate("/admin/review-stock")}
-                    >
-                        <ClipboardCheck className="h-6 w-6" />
-                        <span>Revisar Stock</span>
-                    </button>
-
+                {/* Ruta: desktop */}
+                <div className="mx-auto hidden w-full max-w-7xl shrink-0 px-6 pt-5 pb-4 md:block">
+                    <h1 className="text-xl font-semibold text-gray-400">
+                        Panel Administrador / <span className="text-gray-800">Stock</span>
+                    </h1>
                 </div>
 
-                {/* Área desplazable: productos */}
-                <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-
-                    {productsLoading ? (
-
-                        <div className="flex h-full min-h-0 items-center justify-center">
-                            <Spinner />
-                        </div>
-
-                    ) : productsError ? (
-
-                        <div className="flex h-full min-h-0 items-center justify-center px-4">
-                            <p className="text-center text-gray-500">
-                                No se pudieron cargar los productos.
-                            </p>
-                        </div>
-
-                    ) : (
-
-                        <div className="mx-auto w-full pb-35 md:max-w-7xl md:px-4 md:pb-8">
-                            <ProductList
-                                products={filtered}
-                                renderItem={(prod) => (
-                                    <StockItem
-                                        product={prod}
-                                        isEditing={editingCode === prod.code}
-                                        amount={amount}
-                                        onAmountChange={setAmount}
-                                        onAdd={() => handleAdd(prod.code)}
-                                        onConfirm={() => handleConfirmAdd(prod.code)}
-                                    />
-                                )}
-                            />
-                        </div>
-
-                    )}
-
+                {/* Tabla de stock */}
+                <main className="mx-auto min-h-0 w-full max-w-7xl flex-1 md:px-6 md:pb-6">
+                    <StockTable
+                        products={filtered}
+                        loading={productsLoading}
+                        hasError={!!productsError}
+                        onSearch={setProductSearch}
+                        editingCode={editingCode}
+                        amount={amount}
+                        onAmountChange={setAmount}
+                        onAdd={handleAdd}
+                        onConfirm={handleConfirmAdd}
+                    />
                 </main>
 
             </div>

@@ -1,7 +1,7 @@
 import { EyeOff, Pencil, Plus, RotateCcw } from "lucide-react";
 import { ProductSearch } from "./ProductSearch";
-import { Spinner } from "../../../shared/components/feedback/Spinner";
 import type { Product, updateProductDTO } from "../types/productType";
+import { ProductTableSkeleton } from "./ProductTableSkeleton";
 
 // Columnas en desktop: las comparten los títulos y las filas.
 const COLUMNS = "md:grid md:grid-cols-[minmax(0,1fr)_10rem_16rem] md:gap-4 md:px-12";
@@ -57,9 +57,8 @@ export const ProductTable = ({
                         onClick={onToggleInactive}
                         aria-label={showInactive ? "Ver visibles" : "Ver ocultos"}
                         aria-pressed={showInactive}
-                        className={`flex h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-xl shadow-sm transition-all duration-200 hover:shadow-md md:px-4 md:text-sm md:font-medium ${
-                            showInactive ? "bg-violet-600 text-white" : "bg-violet-100 text-violet-600"
-                        }`}
+                        className={`flex h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-xl shadow-sm transition-all duration-200 hover:shadow-md md:px-4 md:text-sm md:font-medium ${showInactive ? "bg-violet-600 text-white" : "bg-violet-100 text-violet-600"
+                            }`}
                     >
                         <EyeOff size={21} />
                         <span className="hidden md:inline">
@@ -97,9 +96,7 @@ export const ProductTable = ({
             {/* Productos: lo único que se desplaza */}
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-35 [scrollbar-gutter:stable] md:px-0 md:pb-0">
                 {loading ? (
-                    <div className="flex justify-center py-12">
-                        <Spinner />
-                    </div>
+                    <ProductTableSkeleton count={8} />
                 ) : message ? (
                     <p className="py-12 text-center text-sm text-gray-500">{message}</p>
                 ) : (
