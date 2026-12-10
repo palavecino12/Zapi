@@ -1,3 +1,4 @@
+
 import type { SaleHistoryDay as SaleHistoryDayType } from "../types/salesType";
 import { formatCurrency, formatDateLabel } from "../utils/salesHistoryFormatters";
 import { SaleCard } from "./SaleCard";
@@ -24,14 +25,14 @@ export function SaleHistoryDay({ day }: Props) {
             </div>
 
             {/* Ventas del día */}
-            <div className="flex flex-col gap-3 p-3">
+            <div className="grid grid-cols-1 gap-3 p-3 md:grid-cols-2 xl:grid-cols-3 md:gap-4 md:p-4">
 
                 {day.sales.map((sale) => (
                     <SaleCard key={sale.id} sale={sale} />
                 ))}
 
                 {/* Total del día */}
-                <div className="flex items-center justify-between border-t border-violet-200 px-1 pt-3">
+                <div className="col-span-full flex items-center justify-between border-t border-violet-200 px-1 pt-3">
 
                     <span className="text-sm font-semibold text-violet-900">
                         Total del día

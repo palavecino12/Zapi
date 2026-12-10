@@ -62,9 +62,9 @@ export function SalesHistory() {
 
                     ) : (
 
-                        <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-4 pb-35">
+                        <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-4 pb-35 md:px-8 md:pt-8 md:pb-10">
 
-                            <div className="flex flex-col gap-5">
+                            <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 md:gap-8">
 
                                 {history.map((day) => (
                                     <SaleHistoryDay key={day.date} day={day} />

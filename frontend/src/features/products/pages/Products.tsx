@@ -1,14 +1,9 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { EyeOff, Plus } from "lucide-react";
 
 // Componentes
-import { ProductSearch } from "../components/ProductSearch";
-import { AdminProductItem } from "../components/AdminProductItem";
 import { ConfirmModal } from "../../../shared/components/feedback/ConfirmModal";
 import { EditProductModal } from "../components/EditProductModal";
-import { Spinner } from "../../../shared/components/feedback/Spinner";
 import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
 import { Loading } from "../../../shared/components/feedback/Loading";
 import AdminHeader from "../../../shared/components/AdminHeader";
@@ -19,8 +14,7 @@ import type { updateProductDTO } from "../types/productType";
 import { getAllProducts } from "../services/productServices";
 import { useUpdateProduct } from "../hooks/useUpdateProduct";
 import { useHideProduct } from "../hooks/useHideProduct";
-import { ProductList } from "../components/ProductList";
-import { InactiveProductItem } from "../components/InactiveProductItem";
+import { ProductTable } from "../components/ProductTable";
 import { useRestoreProduct } from "../hooks/useRestoreProduct";
 
 export function Products() {
@@ -156,92 +150,27 @@ export function Products() {
                     <AdminHeader title="Mis Productos" />
                 </div>
 
-                {/* Buscador, filtro y botón de agregar */}
-                <div className="mt-2 mb-2 flex w-full shrink-0 items-center justify-center gap-2 px-2 md:mx-auto md:mt-4 md:mb-5 md:max-w-7xl md:gap-3 md:px-6">
-
-                    {/* Buscador */}
-                    <div className="min-w-0 flex-1 md:w-full md:max-w-xl md:flex-none">
-                        <ProductSearch setProductSearch={setProductSearch} />
-                    </div>
-
-                    {/* Mostrar / ocultar inactivos */}
-                    <button
-                        type="button"
-                        onClick={() => setShowInactive(prev => !prev)}
-                        title={showInactive ? "Ocultar productos inactivos" : "Mostrar productos inactivos"}
-                        aria-label={showInactive ? "Ocultar productos inactivos" : "Mostrar productos inactivos"}
-                        aria-pressed={showInactive}
-                        className={`flex h-12 w-12 shrink-0 self-center items-center justify-center rounded-xl shadow-sm transition-all duration-200 md:h-11 md:w-11 md:cursor-pointer md:hover:scale-105 md:hover:shadow-md ${
-    showInactive
-        ? "bg-violet-600 text-white md:hover:bg-violet-700"
-        : "bg-violet-100 text-violet-600 md:hover:bg-violet-200"
-}`}
-                    >
-                        <EyeOff size={21} />
-                    </button>
-
-                    {/* Agregar producto */}
-                    <button
-                        type="button"
-                        className="fixed bottom-20 right-6 z-50 flex items-center justify-center rounded-full bg-violet-600 p-4 text-white shadow-lg transition-all hover:bg-violet-700 active:scale-95 md:static md:ml-1 md:shrink-0 md:gap-2 md:rounded-xl md:px-5 md:py-3 md:shadow-md"
-                        onClick={() => navigate("/admin/add-product")}
-                        aria-label="Agregar producto"
-                    >
-                        <Plus className="h-6 w-6" />
-                        <span className="hidden md:inline">
-                            Agregar producto
-                        </span>
-                    </button>
+                {/* Desktop: ruta */}
+                <div className="mx-auto hidden w-full max-w-7xl shrink-0 px-6 pt-5 pb-4 md:block">
+                    <h1 className="text-xl font-semibold text-gray-400">
+                        Panel Administrador / <span className="text-gray-800">Productos</span>
+                    </h1>
                 </div>
 
-                {/* Aviso informativo */}
-                {!showInactive && !productsLoading && !productsError && (
-                    <p className="mx-2 mb-2 shrink-0 rounded-xl bg-gray-100 px-3 py-2 text-center text-sm text-gray-600 md:mx-auto md:mb-5 md:max-w-7xl md:px-6 md:text-left">
-                        Estos son los productos que ven tus clientes. Los ocultos y los que no tienen stock no aparecen.
-                    </p>
-                )}
-
-                {/* Área desplazable: productos */}
-                <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-
-                    {productsLoading ? (
-
-                        <div className="flex h-full min-h-0 items-center justify-center">
-                            <Spinner />
-                        </div>
-
-                    ) : productsError ? (
-
-                        <div className="flex h-full min-h-0 items-center justify-center px-4">
-                            <p className="text-center text-gray-500">
-                                No se pudieron cargar los productos.
-                            </p>
-                        </div>
-
-                    ) : (
-
-                        <div className="mx-auto w-full pb-35 md:max-w-7xl md:px-4 md:pb-8">
-                            <ProductList
-                                products={filteredProducts}
-                                renderItem={(product) => (
-                                    showInactive ? (
-                                        <InactiveProductItem
-                                            product={product}
-                                            onActivate={handleActivate}
-                                        />
-                                    ) : (
-                                        <AdminProductItem
-                                            product={product}
-                                            onEdit={handleEdit}
-                                            onDelete={handleHide}
-                                        />
-                                    )
-                                )}
-                            />
-                        </div>
-
-                    )}
-
+                {/* Productos */}
+                <main className="mx-auto min-h-0 w-full max-w-7xl flex-1 md:px-6 md:pb-6">
+                    <ProductTable
+                        products={filteredProducts}
+                        loading={productsLoading}
+                        hasError={!!productsError}
+                        showInactive={showInactive}
+                        onSearch={setProductSearch}
+                        onToggleInactive={() => setShowInactive(prev => !prev)}
+                        onAdd={() => navigate("/admin/add-product")}
+                        onEdit={handleEdit}
+                        onHide={handleHide}
+                        onActivate={handleActivate}
+                    />
                 </main>
 
                 {/* Modal para confirmar si ocultar */}
