@@ -21,18 +21,20 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
     Optional<Sale> findByIdWithItems(@Param("id") Integer id);
 
     /**
-     * Historial: ventas PAID que tienen pago registrado, ordenadas por fecha de pago (más reciente primero).
-     * Equivale a findSalesHistory() de Node.
+     * Historial de un día: ventas PAID cuyo pago ocurrió en [from, to) (UTC),
+     * ordenadas por fecha de pago (más reciente primero).
      */
     @Query("""
-            SELECT DISTINCT s FROM Sale s
-            JOIN FETCH s.payment p
-            LEFT JOIN FETCH s.items i
-            LEFT JOIN FETCH i.product
-            WHERE s.status = com.zapi.backend.sales.SaleStatus.PAID
-            ORDER BY p.createdAt DESC
-            """)
-    List<Sale> findPaidSalesHistory();
+        SELECT DISTINCT s FROM Sale s
+        JOIN FETCH s.payment p
+        LEFT JOIN FETCH s.items i
+        LEFT JOIN FETCH i.product
+        WHERE s.status = com.zapi.backend.sales.SaleStatus.PAID
+          AND p.createdAt >= :from AND p.createdAt < :to
+        ORDER BY p.createdAt DESC
+        """)
+    List<Sale> findPaidSalesHistoryBetween(@Param("from") LocalDateTime from,
+                                           @Param("to") LocalDateTime to);
 
     /**
      * Ventas con un estado dado, creadas en el rango [from, to) (fechas UTC), con sus items.

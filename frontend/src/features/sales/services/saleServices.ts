@@ -1,6 +1,6 @@
 //Servicios de los pagos encargados de comunicarse con la API del backend
 import { authFetch } from "../../../shared/services/authFetch";
-import type { PaymentItem, SalesHistoryResponse } from "../types/salesType";
+import type { PaymentItem, SaleHistoryDay } from "../types/salesType";
 
 const apiUrl = import.meta.env.VITE_API_URL
 if (!apiUrl) {
@@ -28,18 +28,18 @@ export const createCheckout = async (cart: PaymentItem[]) => {
 }
 
 
-// Service para obtener el historial de ventas.
-export const getSalesHistory = async (): Promise<SalesHistoryResponse> => {
-    const url = `${apiUrl}/sales/history`;
+// Service para obtener las ventas de un día (YYYY-MM-DD).
+export const getSalesHistory = async (date: string, signal?: AbortSignal): Promise<SaleHistoryDay> => {
+    const url = `${apiUrl}/sales/history?date=${encodeURIComponent(date)}`;
 
-    const response = await authFetch(url);
+    const response = await authFetch(url, { signal });
 
     if (!response.ok) {
         const errorResponse = await response.json();
         throw new Error(errorResponse.message || "Error al obtener el historial de ventas");
     }
 
-    const data: SalesHistoryResponse = await response.json();
+    const data: SaleHistoryDay = await response.json();
 
     return data;
 };

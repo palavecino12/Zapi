@@ -155,7 +155,7 @@ class SaleControllerTest extends IntegrationTestSupport {
     }
 
     @Test
-    void historialAgrupaPorDiaDeArgentinaDelMasRecienteAlMasAntiguo() throws Exception {
+    void historialDevuelveSoloElDiaPedidoEnHoraDeArgentina() throws Exception {
         Product coca = createProduct("111", "Coca Cola", "1500", 10, "Bebidas", true);
         Product alfajor = createProduct("222", "Alfajor", "900", 10, "Golosinas", true);
 
@@ -166,17 +166,34 @@ class SaleControllerTest extends IntegrationTestSupport {
         // Las ventas no pagadas no aparecen en el historial.
         createSale(SaleStatus.PENDING, "2026-11-20T19:00:00", coca, 5);
 
-        mockMvc.perform(get("/api/sales/history").header("Authorization", adminToken()))
+        mockMvc.perform(get("/api/sales/history").param("date", "2026-11-20")
+                        .header("Authorization", adminToken()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.history", hasSize(2)))
-                .andExpect(jsonPath("$.history[0].date").value("2026-11-20"))
-                .andExpect(jsonPath("$.history[0].totalSales").value(2))
-                .andExpect(jsonPath("$.history[0].totalAmount").value(3300))
-                .andExpect(jsonPath("$.history[0].sales[0].status").value("PAID"))
-                .andExpect(jsonPath("$.history[0].sales[0].items[0].product.name").value("Coca Cola"))
-                .andExpect(jsonPath("$.history[0].sales[0].payment.paymentMethod").value("account_money"))
-                .andExpect(jsonPath("$.history[1].date").value("2026-11-19"))
-                .andExpect(jsonPath("$.history[1].totalAmount").value(3000));
+                .andExpect(jsonPath("$.date").value("2026-11-20"))
+                .andExpect(jsonPath("$.totalSales").value(2))
+                .andExpect(jsonPath("$.totalAmount").value(3300))
+                .andExpect(jsonPath("$.sales", hasSize(2)))
+                .andExpect(jsonPath("$.sales[0].status").value("PAID"))
+                .andExpect(jsonPath("$.sales[0].items[0].product.name").value("Coca Cola"))
+                .andExpect(jsonPath("$.sales[0].payment.paymentMethod").value("account_money"));
+    }
+
+    @Test
+    void historialDeUnDiaSinVentasDevuelveListaVacia() throws Exception {
+        mockMvc.perform(get("/api/sales/history").param("date", "2026-11-18")
+                        .header("Authorization", adminToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.date").value("2026-11-18"))
+                .andExpect(jsonPath("$.totalSales").value(0))
+                .andExpect(jsonPath("$.totalAmount").value(0))
+                .andExpect(jsonPath("$.sales", hasSize(0)));
+    }
+
+    @Test
+    void historialConFechaInvalidaDevuelve400() throws Exception {
+        mockMvc.perform(get("/api/sales/history").param("date", "20-11-2026")
+                        .header("Authorization", adminToken()))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

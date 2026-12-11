@@ -20,7 +20,14 @@ import java.util.List;
  *   ]
  * }
  */
-public record SalesHistoryResponse(List<Day> history) {
+
+/**
+ * Respuesta de GET /api/sales/history?date=YYYY-MM-DD: ventas pagadas de un día (hora de Argentina).
+ *
+ * { "date": "2026-11-20", "totalSales": 2, "totalAmount": 4500, "sales": [ ... ] }
+ */
+public record SalesHistoryResponse(String date, int totalSales, BigDecimal totalAmount, List<SaleDTO> sales) {
+
 
     public record Day(String date, int totalSales, BigDecimal totalAmount, List<SaleDTO> sales) {
     }

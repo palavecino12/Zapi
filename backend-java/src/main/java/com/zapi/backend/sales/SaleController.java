@@ -1,4 +1,7 @@
 package com.zapi.backend.sales;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
+
 
 import com.zapi.backend.sales.dto.CheckoutRequest;
 import com.zapi.backend.sales.dto.CheckoutResponse;
@@ -26,10 +29,12 @@ public class SaleController {
         return new CheckoutResponse(saleService.createCheckout(request.cart()));
     }
 
-    /** GET /api/sales/history (ADMIN): ventas pagadas agrupadas por día. */
+    /** GET /api/sales/history?date=YYYY-MM-DD (ADMIN): ventas pagadas de un día. Sin date, usa hoy. */
     @GetMapping("/history")
-    public SalesHistoryResponse history() {
-        return saleService.getSalesHistory();
+    public SalesHistoryResponse history(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return saleService.getSalesHistory(date);
     }
 
     /** GET /api/sales/statistics (ADMIN): estadísticas generales heredadas de Node. */

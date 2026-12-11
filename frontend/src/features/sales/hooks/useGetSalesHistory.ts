@@ -1,30 +1,40 @@
-
-import { useCallback, useState } from "react";
+import { useEffect, useState } from "react";
 import { getSalesHistory } from "../services/saleServices";
 import type { SaleHistoryDay } from "../types/salesType";
 
-export const useGetSalesHistory = () => {
-    const [history, setHistory] = useState<SaleHistoryDay[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+type State = {
+    date: string;
+    day: SaleHistoryDay | null;
+    error: string | null;
+};
 
-    const fetchHistory = useCallback(async () => {
-        setLoading(true);
-        setError(null);
+export const useGetSalesHistory = (date: string) => {
+    const [state, setState] = useState<State | null>(null);
 
-        try {
-            const data = await getSalesHistory();
-            setHistory(data.history);
-        } catch (error) {
-            const message = error instanceof Error
-                ? error.message
-                : "Error al obtener el historial de ventas";
+    useEffect(() => {
+        const controller = new AbortController();
 
-            setError(message);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+        getSalesHistory(date, controller.signal)
+            .then((day) => setState({ date, day, error: null }))
+            .catch((err) => {
+                if (controller.signal.aborted) return;
 
-    return { history, loading, error, fetchHistory };
+                const message = err instanceof Error
+                    ? err.message
+                    : "Error al obtener el historial de ventas";
+
+                setState({ date, day: null, error: message });
+            });
+
+        return () => controller.abort();
+    }, [date]);
+
+    // Si el resultado guardado es de otra fecha, todavía estamos cargando.
+    const current = state?.date === date ? state : null;
+
+    return {
+        day: current?.day ?? null,
+        error: current?.error ?? null,
+        loading: current === null,
+    };
 };

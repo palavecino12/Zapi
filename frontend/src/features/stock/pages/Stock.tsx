@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
 import { Loading } from "../../../shared/components/feedback/Loading";
 import AdminHeader from "../../../shared/components/AdminHeader";
-import { StockTable } from "../components/StockTable";
+import { StockTable } from "../../sales/components/StockTable";
 
 // Hooks
 import { useGetProducts } from "../../products/hooks/useGetProducts";

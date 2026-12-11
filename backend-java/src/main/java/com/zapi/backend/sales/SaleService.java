@@ -19,11 +19,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.Comparator;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -162,41 +161,28 @@ public class SaleService {
     // ===================== HISTORIAL =====================
 
     /**
-     * Historial de ventas pagadas agrupado por día de pago (hora de Argentina) -> GET /api/sales/history
-     * Los días quedan ordenados del más reciente al más antiguo.
+     * Historial de ventas pagadas de un día (hora de Argentina) -> GET /api/sales/history?date=...
+     * Si no se indica fecha se usa hoy. Se consulta solo el rango [00:00, 00:00 del día siguiente).
      */
     @Transactional(readOnly = true)
-    public SalesHistoryResponse getSalesHistory() {
-        List<Sale> sales = saleRepository.findPaidSalesHistory();
+    public SalesHistoryResponse getSalesHistory(LocalDate date) {
+        LocalDate day = date != null ? date : businessTime.today();
 
-        // LinkedHashMap conserva el orden de inserción (las ventas ya vienen ordenadas por fecha de pago desc).
-        Map<LocalDate, List<Sale>> salesByDay = new LinkedHashMap<>();
-        for (Sale sale : sales) {
-            Payment payment = sale.getPayment();
-            if (payment == null) {
-                continue;
-            }
-            LocalDate day = businessTime.toBusinessDate(payment.getCreatedAt());
-            salesByDay.computeIfAbsent(day, key -> new ArrayList<>()).add(sale);
-        }
+        LocalDateTime from = businessTime.startOfDayUtc(day);
+        LocalDateTime to = businessTime.startOfDayUtc(day.plusDays(1));
 
-        List<SalesHistoryResponse.Day> history = salesByDay.entrySet().stream()
-                .map(entry -> {
-                    List<Sale> daySales = entry.getValue();
-                    BigDecimal totalAmount = daySales.stream()
-                            .map(Sale::getTotal)
-                            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        List<Sale> sales = saleRepository.findPaidSalesHistoryBetween(from, to);
 
-                    return new SalesHistoryResponse.Day(
-                            entry.getKey().toString(),
-                            daySales.size(),
-                            totalAmount,
-                            daySales.stream().map(SaleService::toHistoryDto).toList()
-                    );
-                })
-                .toList();
+        BigDecimal totalAmount = sales.stream()
+                .map(Sale::getTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        return new SalesHistoryResponse(history);
+        return new SalesHistoryResponse(
+                day.toString(),
+                sales.size(),
+                totalAmount,
+                sales.stream().map(SaleService::toHistoryDto).toList()
+        );
     }
 
     private static SalesHistoryResponse.SaleDTO toHistoryDto(Sale sale) {

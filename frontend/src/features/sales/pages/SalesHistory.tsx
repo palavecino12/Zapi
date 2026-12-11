@@ -1,22 +1,34 @@
-import { useEffect } from "react";
-import { ShoppingBag } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 
 // Componentes
 import AdminHeader from "../../../shared/components/AdminHeader";
-import { Spinner } from "../../../shared/components/feedback/Spinner";
 import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
-import { SaleHistoryDay } from "../components/SaleHistoryDay";
+import { SalesHistoryTable } from "../components/SalesHistoryTable";
 
-// Hooks
+// Hooks y utils
 import { useGetSalesHistory } from "../hooks/useGetSalesHistory";
+import { getTodayKey, isValidDateKey } from "../utils/salesHistoryFormatters";
 
 export function SalesHistory() {
-    const { history, loading, error, fetchHistory } = useGetSalesHistory();
+    const [searchParams, setSearchParams] = useSearchParams();
 
-    // Cargar historial al entrar a la pantalla.
-    useEffect(() => {
-        fetchHistory();
-    }, [fetchHistory]);
+    const today = getTodayKey();
+    const dateParam = searchParams.get("date");
+
+    // Fecha válida y no futura; si no, hoy.
+    const date =
+        dateParam && isValidDateKey(dateParam) && dateParam <= today
+            ? dateParam
+            : today;
+
+    const { day, loading, error } = useGetSalesHistory(date);
+
+    const handleDateChange = (next: string) => {
+        setSearchParams(
+            next === getTodayKey() ? {} : { date: next },
+            { replace: true }
+        );
+    };
 
     return (
         <>
@@ -24,58 +36,30 @@ export function SalesHistory() {
                 error={error ? "No pudimos cargar el historial de ventas." : null}
             />
 
-            <div className="relative flex h-full min-h-0 flex-col overflow-hidden">
+            {/* Contenedor principal */}
+            <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-white md:bg-gray-50">
 
-                <AdminHeader title="Historial de Ventas" />
+                {/* Encabezado */}
+                <div className="shrink-0">
+                    <AdminHeader title="Historial de Ventas" />
+                </div>
 
-                <main className="flex min-h-0 flex-1 flex-col">
+                {/* Ruta: desktop */}
+                <div className="mx-auto hidden w-full max-w-7xl shrink-0 px-6 pt-5 pb-4 md:block">
+                    <h1 className="text-xl font-semibold text-gray-400">
+                        Panel Administrador / <span className="text-gray-800">Historial de Ventas</span>
+                    </h1>
+                </div>
 
-                    {loading ? (
-
-                        <div className="flex min-h-0 flex-1 items-center justify-center">
-                            <Spinner />
-                        </div>
-
-                    ) : error ? (
-
-                        <div className="flex min-h-0 flex-1 items-center justify-center px-4">
-                            <p className="text-center text-gray-500">
-                                No se pudo cargar el historial de ventas.
-                            </p>
-                        </div>
-
-                    ) : history.length === 0 ? (
-
-                        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-4">
-
-                            <ShoppingBag size={42} className="text-gray-300" />
-
-                            <p className="text-center font-medium text-gray-500">
-                                Todavía no hay ventas registradas.
-                            </p>
-
-                            <p className="text-center text-sm text-gray-400">
-                                Cuando se realicen compras, aparecerán aquí.
-                            </p>
-
-                        </div>
-
-                    ) : (
-
-                        <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-4 pb-35 md:px-8 md:pt-8 md:pb-10">
-
-                            <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 md:gap-8">
-
-                                {history.map((day) => (
-                                    <SaleHistoryDay key={day.date} day={day} />
-                                ))}
-
-                            </div>
-
-                        </div>
-
-                    )}
-
+                {/* Tabla de ventas */}
+                <main className="mx-auto min-h-0 w-full max-w-7xl flex-1 md:px-6 md:pb-6">
+                    <SalesHistoryTable
+                        date={date}
+                        onDateChange={handleDateChange}
+                        day={day}
+                        loading={loading}
+                        hasError={!!error}
+                    />
                 </main>
 
             </div>

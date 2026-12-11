@@ -35,8 +35,3 @@ export interface SaleHistoryDay {
     totalAmount: number;
     sales: SaleHistory[];
 }
-
-// Respuesta completa del endpoint.
-export interface SalesHistoryResponse {
-    history: SaleHistoryDay[];
-}
