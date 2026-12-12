@@ -1,3 +1,5 @@
+import { Reveal } from "../../../shared/animations/Reveal";
+import { SlideText } from "../../../shared/animations/SlideText";
 import { EyeOff, Pencil, Plus, RotateCcw } from "lucide-react";
 import { ProductSearch } from "./ProductSearch";
 import type { Product, updateProductDTO } from "../types/productType";
@@ -46,12 +48,12 @@ export const ProductTable = ({
         <div className="flex h-full min-h-0 flex-col md:overflow-hidden md:rounded-2xl md:border md:border-divider md:bg-white md:shadow-sm">
 
             {/* Buscador y botones */}
-            <div className="flex shrink-0 items-center justify-between gap-2 p-2 md:gap-4 md:border-b md:border-divider md:px-12 md:py-4">
+            <div className="flex shrink-0 items-center justify-between gap-2 p-2 md:gap-4 md:border-b md:border-divider md:px-12 md:py-4 md:h-20">
                 <div className="min-w-0 flex-1 md:max-w-md">
                     <ProductSearch setProductSearch={onSearch} />
                 </div>
 
-                <div className="flex shrink-0 gap-3">
+                <Reveal desktopOnly className="flex shrink-0 gap-3">
                     <button
                         type="button"
                         onClick={onToggleInactive}
@@ -62,7 +64,7 @@ export const ProductTable = ({
                     >
                         <EyeOff size={21} />
                         <span className="hidden md:inline">
-                            {showInactive ? "Ver visibles" : "Ver ocultos"}
+                            <SlideText text={showInactive ? "Ver visibles" : "Ver ocultos"} />
                         </span>
                     </button>
 
@@ -76,14 +78,14 @@ export const ProductTable = ({
                         <Plus size={22} />
                         <span className="hidden md:inline">Agregar producto</span>
                     </button>
-                </div>
+                </Reveal>
             </div>
 
             {/* Nombres de columnas (solo desktop) */}
             <div className={`${COLUMNS} hidden shrink-0 overflow-hidden border-b border-divider py-3 text-sm font-medium text-gray-500 [scrollbar-gutter:stable]`}>
-                <span>Producto</span>
-                <span>Precio</span>
-                <span>Acciones</span>
+                <span><SlideText id="col-1" text="Producto" /></span>
+                <span><SlideText id="col-2" text="Precio" /></span>
+                <span><SlideText id="col-3" text="Acciones" /></span>
             </div>
 
             {/* Productos: lo único que se desplaza */}
@@ -93,7 +95,8 @@ export const ProductTable = ({
                 ) : message ? (
                     <p className="py-12 text-center text-sm text-gray-500">{message}</p>
                 ) : (
-                    products.map((product) => (
+                    <Reveal key={showInactive ? "hidden" : "visible"}>
+                    {products.map((product) => (
                         <div
                             key={product.id}
                             className={`${COLUMNS} mb-2 flex items-center gap-2 rounded-xl border border-divider bg-white p-2 shadow-md md:mb-0 md:rounded-none md:border-x-0 md:border-t-0 md:py-3 md:shadow-none md:last:border-b-0 md:hover:bg-gray-50`}
@@ -143,7 +146,8 @@ export const ProductTable = ({
                                 )}
                             </div>
                         </div>
-                    ))
+                    ))}
+                    </Reveal>
                 )}
             </div>
         </div>

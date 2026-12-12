@@ -1,3 +1,4 @@
+import { Reveal } from "../../../shared/animations/Reveal"
 import { useState, useEffect } from "react"
 
 import SummaryCards from "../components/SummaryCards"
@@ -10,7 +11,6 @@ import StockChart from "../components/StockOverview"
 import DateAnalysis from "../components/DateAnalysis"
 import AiInsightsCard from "../../ai/components/AiInsightsCard"
 
-import AdminHeader from "../../../shared/components/AdminHeader"
 import { ErrorModal } from "../../../shared/components/feedback/ErrorModal"
 
 import { useStatistics } from "../hooks/useStatistics"
@@ -52,9 +52,8 @@ export const Statistics = () => {
                 error={error ? "No pudimos cargar las estadísticas." : null}
             />
 
-            <AdminHeader title="Estadísticas" />
-
-            <main className="px-4 py-6 sm:px-6 space-y-6 md:mx-auto md:max-w-7xl md:pt-0">
+            <main className="px-4 py-6 sm:px-6 md:mx-auto md:max-w-7xl md:pt-0">
+            <Reveal className="space-y-6">
 
                 {/* Encabezado */}
                 <div>
@@ -105,6 +104,7 @@ export const Statistics = () => {
                     <DateAnalysis month={month} />
                 )}
 
+            </Reveal>
             </main>
         </div>
     )

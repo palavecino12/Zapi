@@ -2,10 +2,8 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 
-import { SOFT } from '../../../shared/animations/transitions';
-import { useIsDesktop } from '../../../shared/hooks/useIsDesktop';
+import { Sheet } from '../../../shared/animations/Sheet';
 
 import { CameraView } from '../../scanner/components/CameraView';
 import { Button } from '../../../shared/components/Button';
@@ -20,11 +18,6 @@ import AdminHeader from '../../../shared/components/AdminHeader';
 export function AddProduct() {
 
   const navigate = useNavigate();
-  const isDesktop = useIsDesktop();
-
-  // Al cancelar, primero se anima la salida y después se navega.
-  const [open, setOpen] = useState(true);
-  const hidden = isDesktop ? { opacity: 0, y: 16, scale: 0.97 } : { y: '100%' };
   const { addProduct, error, loading } = useCreateProduct();
 
   const {register,handleSubmit,setValue,control,formState: { errors },} = useForm<CreateProductDTO>({
@@ -71,16 +64,12 @@ export function AddProduct() {
       {/* Componente loading */}
       {loading && <Loading />}
 
-      <div className="h-dvh overflow-hidden md:bg-gray-50">
-        <AnimatePresence onExitComplete={() => navigate('/admin/products')}>
-          {open && (
-            <motion.div
-              className="flex h-full flex-col bg-white md:items-center md:overflow-y-auto md:bg-gray-50 md:p-8"
-              initial={hidden}
-              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-              exit={hidden}
-              transition={SOFT}
-            >
+      <Sheet
+        onClosed={() => navigate('/admin/products')}
+        className="flex flex-col bg-white md:items-center md:overflow-y-auto md:bg-gray-50 md:p-8"
+      >
+        {(close) => (
+          <>
         <AdminHeader title="Carga de producto" />
 
         <form
@@ -167,7 +156,7 @@ export function AddProduct() {
               type="button"
               variant="secundario"
               className="flex-1 md:w-40 md:flex-none"
-              onClick={() => setOpen(false)}
+              onClick={close}
             >
               Cancelar
             </Button>
@@ -176,10 +165,9 @@ export function AddProduct() {
             </Button>
           </div>
         </form>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+          </>
+        )}
+      </Sheet>
 
       {/* Modal para advertir de un problema */}
       <ErrorModal error={error} />

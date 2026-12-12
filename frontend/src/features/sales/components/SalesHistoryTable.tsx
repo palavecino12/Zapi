@@ -1,3 +1,5 @@
+import { Reveal } from "../../../shared/animations/Reveal";
+import { SlideText } from "../../../shared/animations/SlideText";
 import type { SaleHistoryDay } from "../types/salesType";
 import { DateNavigator } from "./DateNavigator";
 import { SaleCard } from "./SaleCard";
@@ -33,9 +35,11 @@ export function SalesHistoryTable({
         <div className="flex h-full min-h-0 flex-col md:overflow-hidden md:rounded-2xl md:border md:border-divider md:bg-white md:shadow-sm">
 
             {/* Navegador de fecha y resumen del día */}
-            <div className="flex shrink-0 flex-col gap-1 p-2 md:flex-row md:items-center md:justify-between md:gap-4 md:border-b md:border-divider md:px-12 md:py-4">
+            <div className="flex shrink-0 flex-col gap-1 p-2 md:flex-row md:items-center md:justify-between md:gap-4 md:border-b md:border-divider md:px-12 md:py-4 md:h-20">
 
-                <DateNavigator date={date} onChange={onDateChange} />
+                <Reveal desktopOnly>
+                    <DateNavigator date={date} onChange={onDateChange} />
+                </Reveal>
 
                 {day && !loading && !hasError && day.totalSales > 0 && (
                     <p className="text-center text-sm text-gray-500 md:text-right md:text-base">
@@ -56,9 +60,9 @@ export function SalesHistoryTable({
 
                 {/* Encabezados de columnas: desktop */}
                 <div className={`${COLUMNS} sticky top-0 z-10 hidden border-b border-divider bg-white py-3 text-sm font-medium text-gray-500 md:grid`}>
-                    <span>Productos</span>
-                    <span>Hora</span>
-                    <span className="text-right">Total</span>
+                    <span><SlideText id="col-1" text="Productos" /></span>
+                    <span><SlideText id="col-2" text="Hora" /></span>
+                    <span className="text-right"><SlideText id="col-3" text="Total" /></span>
                 </div>
 
                 {loading ? (
@@ -68,7 +72,7 @@ export function SalesHistoryTable({
                         {message}
                     </p>
                 ) : day && (
-                    <>
+                    <Reveal key={date}>
                         {/* MOBILE: tarjetas */}
                         <div className="flex flex-col gap-3 pt-1 md:hidden">
                             {day.sales.map((sale) => (
@@ -107,7 +111,7 @@ export function SalesHistoryTable({
                                 </div>
                             ))}
                         </div>
-                    </>
+                    </Reveal>
                 )}
 
             </div>

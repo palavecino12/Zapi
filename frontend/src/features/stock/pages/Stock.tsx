@@ -5,7 +5,6 @@ import { useState } from "react";
 import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
 import { Loading } from "../../../shared/components/feedback/Loading";
 import { usePageTitle } from "../../../shared/layout/pageTitle";
-import AdminHeader from "../../../shared/components/AdminHeader";
 import { StockTable } from "../components/StockTable";
 
 // Hooks
@@ -111,11 +110,6 @@ export function Stock() {
 
             {/* Contenedor principal */}
             <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-white md:bg-gray-50">
-
-                {/* Encabezado */}
-                <div className="shrink-0">
-                    <AdminHeader title={isReviewing ? "Revisión de stock" : "Stocks"} />
-                </div>
 
                 {/* Tabla de stock */}
                 <main className="mx-auto min-h-0 w-full max-w-7xl flex-1 md:px-6 md:pb-6">

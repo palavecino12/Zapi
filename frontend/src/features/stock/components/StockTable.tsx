@@ -3,6 +3,7 @@ import { Check, Plus, ClipboardCheck } from "lucide-react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
+import { Reveal } from "../../../shared/animations/Reveal";
 import { SlideText } from "../../../shared/animations/SlideText";
 import { QUICK, SOFT } from "../../../shared/animations/transitions";
 
@@ -89,14 +90,14 @@ export function StockTable({
         <div className="flex h-full min-h-0 flex-col md:overflow-hidden md:rounded-2xl md:border md:border-divider md:bg-white md:shadow-sm">
 
             {/* Buscador y botón */}
-            <div className="flex shrink-0 items-center justify-between gap-2 p-2 md:gap-4 md:border-b md:border-divider md:px-12 md:py-4">
+            <div className="flex shrink-0 items-center justify-between gap-2 p-2 md:gap-4 md:border-b md:border-divider md:px-12 md:py-4 md:h-20">
 
                 <div className="min-w-0 flex-1 md:max-w-md">
                     <ProductSearch setProductSearch={onSearch} />
                 </div>
 
                 {/* Acciones: desktop */}
-                <div className="hidden shrink-0 items-center md:flex">
+                <Reveal className="hidden shrink-0 items-center md:flex">
                     <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                         key={mode}
@@ -163,7 +164,7 @@ export function StockTable({
 
                     </motion.div>
                     </AnimatePresence>
-                </div>
+                </Reveal>
 
             </div>
 
@@ -240,9 +241,9 @@ export function StockTable({
 
             {/* Encabezados de columnas: desktop */}
             <div className={`${COLUMNS} hidden shrink-0 border-b border-divider py-3 text-sm font-medium text-gray-500 md:grid`}>
-                <span>Producto</span>
-                <span>Stock actual</span>
-                <span><SlideText text={isReviewing ? "Stock físico" : "Acciones"} /></span>
+                <span><SlideText id="col-1" text="Producto" /></span>
+                <span><SlideText id="col-2" text="Stock actual" /></span>
+                <span><SlideText id="col-3" text={isReviewing ? "Stock físico" : "Acciones"} /></span>
             </div>
 
             {/* Productos */}
@@ -255,7 +256,7 @@ export function StockTable({
                         {message}
                     </p>
                 ) : (
-                    <>
+                    <Reveal>
                         {/* MOBILE */}
                         <AnimatePresence mode="wait" initial={false}>
                         <motion.ul
@@ -387,7 +388,7 @@ export function StockTable({
                                 );
                             })}
                         </div>
-                    </>
+                    </Reveal>
                 )}
 
             </div>
