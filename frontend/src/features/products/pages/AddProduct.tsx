@@ -62,14 +62,24 @@ export function AddProduct() {
       {/* Componente loading */}
       {loading && <Loading />}
 
-      <div className="flex flex-col h-screen bg-white">
+      <div className="flex h-dvh flex-col bg-white md:items-center md:overflow-y-auto md:bg-gray-50 md:p-8">
         <AdminHeader title="Carga de producto" />
 
         <form
           onSubmit={handleSubmit(onSubmit)}
           noValidate
-          className="flex-1 overflow-y-auto px-5"
+          className="flex-1 overflow-y-auto px-5 md:my-auto md:grid md:w-full md:max-w-4xl md:flex-none md:grid-cols-2 md:gap-x-8 md:overflow-visible md:rounded-2xl md:border md:border-gray-200 md:bg-white md:p-8 md:shadow-lg"
         >
+          {/* Encabezado: desktop */}
+          <div className="hidden md:col-span-2 md:mb-6 md:block">
+            <h1 className="text-2xl font-bold text-gray-800">Carga de producto</h1>
+            <p className="mt-1 text-sm text-gray-500">
+              Escaneá el código y completá los datos.
+            </p>
+          </div>
+
+          {/* Columna izquierda: cámara y código */}
+          <div>
           {/* Cámara */}
           <div className="flex items-center justify-center mb-3 overflow-hidden">
             <CameraView mode="admin" onScanCode={handleCode} />
@@ -97,8 +107,10 @@ export function AddProduct() {
             </p>
           )}
 
-          {/* Campos */}
-          <div className="flex flex-col gap-2 mt-2">
+          </div>
+
+          {/* Columna derecha: datos */}
+          <div className="flex flex-col gap-2 mt-2 md:mt-0">
             <Imput
               label="Nombre"
               placeholder="Nombre del producto"
@@ -132,8 +144,16 @@ export function AddProduct() {
             />
           </div>
 
-          <div className="mt-6 flex justify-center">
-            <Button type="submit" disabled={loading}>
+          <div className="mt-6 flex justify-center gap-3 md:col-span-2 md:justify-end md:border-t md:border-gray-200 md:pt-5">
+            <Button
+              type="button"
+              variant="secundario"
+              className="hidden md:block md:w-40"
+              onClick={() => navigate('/admin/products')}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={loading} className="md:w-48">
               Almacenar
             </Button>
           </div>

@@ -16,7 +16,6 @@ import { Products } from "./features/products/pages/Products";
 import { Statistics } from "./features/statistics/pages/Statistics";
 import { Stock } from "./features/stock/pages/Stock";
 import { AddProduct } from "./features/products/pages/AddProduct";
-import { ReviewStock } from "./features/stock/pages/ReviewStock";
 import { ReviewStockResultPage } from "./features/stock/pages/ReviewStockResult";
 
 // Feedback
@@ -68,7 +67,6 @@ function App() {
 
                         {/* Admin pages without layout */}
                         <Route path="add-product" element={<AddProduct />} />
-                        <Route path="review-stock" element={<ReviewStock />} />
                         <Route path="review-stock-result" element={<ReviewStockResultPage />} />
 
                     </Route>

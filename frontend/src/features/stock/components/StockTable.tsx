@@ -1,9 +1,10 @@
 
 import { Check, Plus, ClipboardCheck } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 import { ProductSearch } from "../../products/components/ProductSearch";
 import { StockItem } from "./StockItem";
+import { ReviewStockItem } from "./ReviewStockItem";
 import type { Product } from "../../products/types/productType";
 import { StockTableSkeleton } from "./StockTableSkeleton";
 
@@ -20,6 +21,13 @@ interface StockTableProps {
     onAmountChange: (value: string) => void;
     onAdd: (code: string) => void;
     onConfirm: (code: string) => void;
+    isReviewing: boolean;
+    reviewAmounts: Record<number, string>;
+    reviewCount: number;
+    onReviewAmountChange: (id: number, value: string) => void;
+    onStartReview: () => void;
+    onCancelReview: () => void;
+    onSubmitReview: () => void;
 }
 
 export function StockTable({
@@ -32,9 +40,38 @@ export function StockTable({
     onAmountChange,
     onAdd,
     onConfirm,
+    isReviewing,
+    reviewAmounts,
+    reviewCount,
+    onReviewAmountChange,
+    onStartReview,
+    onCancelReview,
+    onSubmitReview,
 }: StockTableProps) {
 
-    const navigate = useNavigate();
+    // Pide confirmación antes de descartar cantidades ya cargadas.
+    const [confirmingCancel, setConfirmingCancel] = useState(false);
+
+    const handleCancel = () => {
+        if (reviewCount > 0) {
+            setConfirmingCancel(true);
+            return;
+        }
+        onCancelReview();
+    };
+
+    const handleDiscard = () => {
+        setConfirmingCancel(false);
+        onCancelReview();
+    };
+
+    // Enter pasa al campo del producto siguiente.
+    const focusNext = (input: HTMLInputElement) => {
+        const inputs = Array.from(
+            document.querySelectorAll<HTMLInputElement>("[data-review-input]")
+        );
+        inputs[inputs.indexOf(input) + 1]?.focus();
+    };
 
     const message = hasError
         ? "No se pudieron cargar los productos."
@@ -52,26 +89,137 @@ export function StockTable({
                     <ProductSearch setProductSearch={onSearch} />
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => navigate("/admin/review-stock")}
-                    className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-violet-600 px-16 py-3 text-white shadow-lg transition-all duration-200 active:scale-95 md:static md:h-12 md:translate-x-0 md:rounded-xl md:px-5 md:py-0 md:text-sm md:font-medium md:shadow-md md:hover:bg-violet-700 md:hover:shadow-lg"
-                >
-                    <ClipboardCheck size={21} />
-                    <span>Revisar Stock</span>
-                </button>
+                {/* Acciones: desktop */}
+                <div className="hidden shrink-0 items-center gap-3 md:flex">
+
+                    {!isReviewing ? (
+                        <button
+                            type="button"
+                            onClick={onStartReview}
+                            disabled={loading || hasError}
+                            className="flex h-12 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-violet-600 px-5 text-sm font-medium text-white shadow-md transition-all hover:bg-violet-700 hover:shadow-lg active:scale-95 disabled:cursor-default disabled:opacity-50"
+                        >
+                            <ClipboardCheck size={21} />
+                            Revisar Stock
+                        </button>
+                    ) : confirmingCancel ? (
+                        <>
+                            <span className="text-sm font-medium text-gray-800">
+                                ¿Descartar lo cargado?
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setConfirmingCancel(false)}
+                                className="h-12 cursor-pointer rounded-xl border border-violet-600 px-5 text-sm font-medium text-violet-600 hover:bg-violet-50"
+                            >
+                                Seguir revisando
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleDiscard}
+                                className="h-12 cursor-pointer rounded-xl bg-red-600 px-5 text-sm font-medium text-white hover:opacity-90"
+                            >
+                                Descartar
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <span className="text-sm text-gray-500">
+                                {reviewCount} {reviewCount === 1 ? "producto cargado" : "productos cargados"}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={handleCancel}
+                                className="h-12 cursor-pointer rounded-xl border border-violet-600 px-5 text-sm font-medium text-violet-600 hover:bg-violet-50"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="button"
+                                onClick={onSubmitReview}
+                                disabled={reviewCount === 0}
+                                className="flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-medium text-white shadow-md hover:bg-violet-700 active:scale-95 disabled:cursor-default disabled:opacity-50"
+                            >
+                                <Check size={18} />
+                                Aceptar revisión
+                            </button>
+                        </>
+                    )}
+
+                </div>
 
             </div>
+
+            {/* Acciones: mobile (flotan sobre el menú) */}
+            {!loading && !hasError && (
+                <div className="fixed bottom-20 left-0 z-40 w-full px-4 md:hidden">
+                    {!isReviewing ? (
+                        <button
+                            type="button"
+                            onClick={onStartReview}
+                            className="mx-auto flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-violet-600 px-16 py-3 text-white shadow-lg active:scale-95"
+                        >
+                            <ClipboardCheck size={21} />
+                            Revisar Stock
+                        </button>
+                    ) : (
+                        <div className="mx-auto w-full max-w-md rounded-2xl border border-gray-200 bg-white p-3 shadow-lg">
+                            <p className="mb-2 text-center text-sm text-gray-500">
+                                {confirmingCancel
+                                    ? "¿Descartar lo cargado?"
+                                    : `${reviewCount} ${reviewCount === 1 ? "producto cargado" : "productos cargados"}`}
+                            </p>
+
+                            {confirmingCancel ? (
+                                <div className="flex gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setConfirmingCancel(false)}
+                                        className="h-11 flex-1 rounded-xl border border-violet-600 text-sm font-semibold text-violet-600"
+                                    >
+                                        Seguir revisando
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleDiscard}
+                                        className="h-11 flex-1 rounded-xl bg-red-600 text-sm font-semibold text-white"
+                                    >
+                                        Descartar
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="flex gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={handleCancel}
+                                        className="h-11 flex-1 rounded-xl border border-violet-600 text-sm font-semibold text-violet-600"
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={onSubmitReview}
+                                        disabled={reviewCount === 0}
+                                        className="h-11 flex-1 rounded-xl bg-violet-600 text-sm font-semibold text-white disabled:opacity-50"
+                                    >
+                                        Aceptar
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Encabezados de columnas: desktop */}
             <div className={`${COLUMNS} hidden shrink-0 border-b border-divider py-3 text-sm font-medium text-gray-500 md:grid`}>
                 <span>Producto</span>
                 <span>Stock actual</span>
-                <span>Acciones</span>
+                <span>{isReviewing ? "Stock físico" : "Acciones"}</span>
             </div>
 
             {/* Productos */}
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-35 [scrollbar-gutter:stable] md:px-0 md:pb-0">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-48 [scrollbar-gutter:stable] md:px-0 md:pb-0">
 
                 {loading ? (
                     <StockTableSkeleton count={8} />
@@ -81,19 +229,29 @@ export function StockTable({
                     </p>
                 ) : (
                     <>
-                        {/* MOBILE: diseño original */}
+                        {/* MOBILE */}
                         <ul className="md:hidden">
-                            {products.map((product) => (
-                                <StockItem
-                                    key={product.id}
-                                    product={product}
-                                    isEditing={editingCode === product.code}
-                                    amount={amount}
-                                    onAmountChange={onAmountChange}
-                                    onAdd={() => onAdd(product.code)}
-                                    onConfirm={() => onConfirm(product.code)}
-                                />
-                            ))}
+                            {products.map((product) =>
+                                isReviewing ? (
+                                    <ReviewStockItem
+                                        key={product.id}
+                                        product={product}
+                                        amount={reviewAmounts[product.id] ?? ""}
+                                        onAmountChange={(value) => onReviewAmountChange(product.id, value)}
+                                        onEnter={focusNext}
+                                    />
+                                ) : (
+                                    <StockItem
+                                        key={product.id}
+                                        product={product}
+                                        isEditing={editingCode === product.code}
+                                        amount={amount}
+                                        onAmountChange={onAmountChange}
+                                        onAdd={() => onAdd(product.code)}
+                                        onConfirm={() => onConfirm(product.code)}
+                                    />
+                                )
+                            )}
                         </ul>
 
                         {/* DESKTOP: tabla */}
@@ -126,7 +284,24 @@ export function StockTable({
                                         {/* Acciones */}
                                         <div className="flex items-center gap-3">
 
-                                            {isEditing ? (
+                                            {isReviewing ? (
+                                                <input
+                                                    type="number"
+                                                    inputMode="numeric"
+                                                    min={0}
+                                                    data-review-input
+                                                    placeholder="Cantidad contada"
+                                                    value={reviewAmounts[product.id] ?? ""}
+                                                    onChange={(e) =>
+                                                        onReviewAmountChange(product.id, e.target.value)
+                                                    }
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === "Enter") focusNext(e.currentTarget);
+                                                    }}
+                                                    aria-label={`Stock físico de ${product.name}`}
+                                                    className="h-10 w-full rounded-lg border border-violet-200 bg-violet-50 px-3 text-center font-semibold text-violet-700 outline-none transition-colors focus:border-violet-600 focus:bg-white"
+                                                />
+                                            ) : isEditing ? (
                                                 <>
                                                     <input
                                                         type="number"

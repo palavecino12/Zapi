@@ -10,6 +10,7 @@ import { StockTable } from "../components/StockTable";
 // Hooks
 import { useGetProducts } from "../../products/hooks/useGetProducts";
 import { useAddStock } from "../hooks/useAddStock";
+import { useStockReviewForm } from "../hooks/useStockReviewForm";
 import { getActiveProducts } from "../../products/services/productServices";
 
 export function Stock() {
@@ -37,6 +38,22 @@ export function Stock() {
             product.name.toLowerCase().includes(productSearch.trim().toLowerCase())
         )
         .sort((a, b) => a.stock - b.stock);
+
+    // REVISIÓN DE STOCK (se hace sobre la misma lista, en mobile y desktop)
+
+    const review = useStockReviewForm(products);
+    const [isReviewing, setIsReviewing] = useState(false);
+
+    const handleStartReview = () => {
+        setEditingCode(null);
+        review.reset();
+        setIsReviewing(true);
+    };
+
+    const handleCancelReview = () => {
+        review.reset();
+        setIsReviewing(false);
+    };
 
     // SUMA DE STOCK
 
@@ -70,7 +87,7 @@ export function Stock() {
     return (
         <>
             {/* Feedback de carga */}
-            {addStockLoading && <Loading />}
+            {(addStockLoading || review.reviewLoading) && <Loading />}
 
             {/* Modales de error */}
             <ErrorModal
@@ -81,18 +98,26 @@ export function Stock() {
                 error={addStockError ? "Error al agregar stock al producto." : null}
             />
 
+            <ErrorModal
+                error={
+                    review.reviewError
+                        ? "Lo sentimos, no pudimos completar la revisión de stock."
+                        : review.validationError
+                }
+            />
+
             {/* Contenedor principal */}
             <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-white md:bg-gray-50">
 
                 {/* Encabezado */}
                 <div className="shrink-0">
-                    <AdminHeader title="Stocks" />
+                    <AdminHeader title={isReviewing ? "Revisión de stock" : "Stocks"} />
                 </div>
 
                 {/* Ruta: desktop */}
                 <div className="mx-auto hidden w-full max-w-7xl shrink-0 px-6 pt-5 pb-4 md:block">
                     <h1 className="text-xl font-semibold text-gray-400">
-                        Panel Administrador / <span className="text-gray-800">Stock</span>
+                        Panel Administrador / <span className="text-gray-800">{isReviewing ? "Revisión de stock" : "Stock"}</span>
                     </h1>
                 </div>
 
@@ -108,6 +133,13 @@ export function Stock() {
                         onAmountChange={setAmount}
                         onAdd={handleAdd}
                         onConfirm={handleConfirmAdd}
+                        isReviewing={isReviewing}
+                        reviewAmounts={review.amounts}
+                        reviewCount={review.loadedCount}
+                        onReviewAmountChange={review.setAmount}
+                        onStartReview={handleStartReview}
+                        onCancelReview={handleCancelReview}
+                        onSubmitReview={review.submit}
                     />
                 </main>
 
