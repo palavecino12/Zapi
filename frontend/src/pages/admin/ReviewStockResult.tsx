@@ -1,11 +1,11 @@
 
 import { useLocation, useNavigate } from "react-router-dom";
-import { Sheet } from "../../../shared/animations/Sheet";
+import { Sheet } from "../../shared/animations/Sheet";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import type {
     ReviewStockDTO,
     ReviewStockResult,
-} from "../types/reviewStockTypes";
+} from "../../features/stock/types/reviewStockTypes";
 
 export const ReviewStockResultPage = () => {
     const navigate = useNavigate();

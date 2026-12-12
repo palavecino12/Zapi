@@ -1,19 +1,19 @@
-import { Reveal } from "../../../shared/animations/Reveal"
+import { Reveal } from "../../shared/animations/Reveal"
 import { useState, useEffect } from "react"
 
-import SummaryCards from "../components/SummaryCards"
-import RevenueChart from "../components/RevenueChart"
-import PeriodFilter, { type Period } from "../components/PeriodFilter"
-import TopProductsChart from "../components/TopProductsChart"
-import CategoriesChart from "../components/CategoriesChart"
-import SaleStatusChart from "../components/SaleStatusChart"
-import StockChart from "../components/StockOverview"
-import DateAnalysis from "../components/DateAnalysis"
-import AiInsightsCard from "../../ai/components/AiInsightsCard"
+import SummaryCards from "../../features/statistics/components/SummaryCards"
+import RevenueChart from "../../features/statistics/components/RevenueChart"
+import PeriodFilter, { type Period } from "../../features/statistics/components/PeriodFilter"
+import TopProductsChart from "../../features/statistics/components/TopProductsChart"
+import CategoriesChart from "../../features/statistics/components/CategoriesChart"
+import SaleStatusChart from "../../features/statistics/components/SaleStatusChart"
+import StockChart from "../../features/statistics/components/StockOverview"
+import DateAnalysis from "../../features/statistics/components/DateAnalysis"
+import AiInsightsCard from "../../features/ai/components/AiInsightsCard"
 
-import { ErrorModal } from "../../../shared/components/feedback/ErrorModal"
+import { ErrorModal } from "../../shared/components/feedback/ErrorModal"
 
-import { useStatistics } from "../hooks/useStatistics"
+import { useStatistics } from "../../features/statistics/hooks/useStatistics"
 
 export const Statistics = () => {
     const [period, setPeriod] = useState<Period>(() => {

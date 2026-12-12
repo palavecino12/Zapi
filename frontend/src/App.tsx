@@ -4,19 +4,19 @@ import "@fontsource/poppins/600.css";
 import "@fontsource/poppins/700.css";
 
 // Client
-import Home from "./shared/components/Home";
-import { ViewScan } from "./features/scanner/pages/ViewScan";
-import { ViewCart } from "./features/cart/pages/ViewCart";
-import { ViewProductList } from "./features/products/pages/ViewProductList";
+import Home from "./pages/client/Home";
+import { ViewScan } from "./pages/client/ViewScan";
+import { ViewCart } from "./pages/client/ViewCart";
+import { ViewProductList } from "./pages/client/ViewProductList";
 
 // Admin
 import AppLayout from "./shared/layout/appLayout";
-import { Login } from "./features/auth/pages/Login";
-import { Products } from "./features/products/pages/Products";
-import { Statistics } from "./features/statistics/pages/Statistics";
-import { Stock } from "./features/stock/pages/Stock";
-import { AddProduct } from "./features/products/pages/AddProduct";
-import { ReviewStockResultPage } from "./features/stock/pages/ReviewStockResult";
+import { Login } from "./pages/admin/Login";
+import { Products } from "./pages/admin/Products";
+import { Statistics } from "./pages/admin/Statistics";
+import { Stock } from "./pages/admin/Stock";
+import { AddProduct } from "./pages/admin/AddProduct";
+import { ReviewStockResultPage } from "./pages/admin/ReviewStockResult";
 
 // Feedback
 import { SuccessFeedback } from "./shared/components/feedback/SuccessFeedback";
@@ -27,7 +27,7 @@ import { Loading } from "./shared/components/feedback/Loading";
 import Navbar from "./shared/components/Navbar";
 import { NotFound } from "./shared/components/NotFound";
 import { ProtectedRoute } from "./features/auth/components/ProtectedRoute";
-import { SalesHistory } from "./features/sales/pages/SalesHistory";
+import { SalesHistory } from "./pages/admin/SalesHistory";
 
 function App() {
     return (

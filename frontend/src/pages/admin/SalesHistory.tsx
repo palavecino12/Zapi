@@ -2,12 +2,12 @@ import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
 // Componentes
-import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
-import { SalesHistoryTable } from "../components/SalesHistoryTable";
+import { ErrorModal } from "../../shared/components/feedback/ErrorModal";
+import { SalesHistoryTable } from "../../features/sales/components/SalesHistoryTable";
 
 // Hooks y utils
-import { useGetSalesHistory } from "../hooks/useGetSalesHistory";
-import { getTodayKey, isValidDateKey } from "../utils/salesHistoryFormatters";
+import { useGetSalesHistory } from "../../features/sales/hooks/useGetSalesHistory";
+import { getTodayKey, isValidDateKey } from "../../features/sales/utils/salesHistoryFormatters";
 
 const STORAGE_KEY = "zapi_sales_history_date";
 

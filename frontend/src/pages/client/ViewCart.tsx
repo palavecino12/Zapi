@@ -1,14 +1,14 @@
 import { useNavigate } from "react-router-dom";
-import CartList from "../components/CartList";
-import { Button } from "../../../shared/components/Button";
+import CartList from "../../features/cart/components/CartList";
+import { Button } from "../../shared/components/Button";
 import { Barcode } from 'lucide-react';
 import { List } from 'lucide-react';
 import { CreditCard } from "lucide-react";
-import Header from "../../../shared/components/Header";
-import { useCart } from "../hooks/useCart";
-import { useCheckout } from "../../sales/hooks/useCheckout";
-import { Loading } from "../../../shared/components/feedback/Loading";
-import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
+import Header from "../../shared/components/Header";
+import { useCart } from "../../features/cart/hooks/useCart";
+import { useCheckout } from "../../features/sales/hooks/useCheckout";
+import { Loading } from "../../shared/components/feedback/Loading";
+import { ErrorModal } from "../../shared/components/feedback/ErrorModal";
 
 export const ViewCart = () => {
 

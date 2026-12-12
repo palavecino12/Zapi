@@ -1,11 +1,11 @@
 import { CreditCard } from "lucide-react";
-import CartList from "../../cart/components/CartList";
-import { useCart } from "../../cart/hooks/useCart";
-import { Button } from "../../../shared/components/Button";
-import { CameraView } from "../components/CameraView";
-import { useCheckout } from "../../sales/hooks/useCheckout";
-import { Loading } from "../../../shared/components/feedback/Loading";
-import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
+import CartList from "../../features/cart/components/CartList";
+import { useCart } from "../../features/cart/hooks/useCart";
+import { Button } from "../../shared/components/Button";
+import { CameraView } from "../../features/scanner/components/CameraView";
+import { useCheckout } from "../../features/sales/hooks/useCheckout";
+import { Loading } from "../../shared/components/feedback/Loading";
+import { ErrorModal } from "../../shared/components/feedback/ErrorModal";
 
 export const ViewScan = () => {
 

@@ -2,20 +2,20 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 // Componentes
-import { ConfirmModal } from "../../../shared/components/feedback/ConfirmModal";
-import { EditProductModal } from "../components/EditProductModal";
-import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
-import { Loading } from "../../../shared/components/feedback/Loading";
+import { ConfirmModal } from "../../shared/components/feedback/ConfirmModal";
+import { EditProductModal } from "../../features/products/components/EditProductModal";
+import { ErrorModal } from "../../shared/components/feedback/ErrorModal";
+import { Loading } from "../../shared/components/feedback/Loading";
 
 // Hooks y tipos
-import { useGetProducts } from "../hooks/useGetProducts";
-import type { updateProductDTO } from "../types/productType";
-import { getAllProducts } from "../services/productServices";
-import { useUpdateProduct } from "../hooks/useUpdateProduct";
-import { useHideProduct } from "../hooks/useHideProduct";
-import { ProductTable } from "../components/ProductTable";
-import { usePageTitle } from "../../../shared/layout/pageTitle";
-import { useRestoreProduct } from "../hooks/useRestoreProduct";
+import { useGetProducts } from "../../features/products/hooks/useGetProducts";
+import type { updateProductDTO } from "../../features/products/types/productType";
+import { getAllProducts } from "../../features/products/services/productServices";
+import { useUpdateProduct } from "../../features/products/hooks/useUpdateProduct";
+import { useHideProduct } from "../../features/products/hooks/useHideProduct";
+import { ProductTable } from "../../features/products/components/ProductTable";
+import { usePageTitle } from "../../shared/layout/pageTitle";
+import { useRestoreProduct } from "../../features/products/hooks/useRestoreProduct";
 
 export function Products() {
 

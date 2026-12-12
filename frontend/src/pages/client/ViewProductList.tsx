@@ -1,15 +1,15 @@
-import { useCart } from "../../cart/hooks/useCart";
-import { ProductList } from "../components/ProductList";
-import { Button } from "../../../shared/components/Button";
+import { useCart } from "../../features/cart/hooks/useCart";
+import { ProductList } from "../../features/products/components/ProductList";
+import { Button } from "../../shared/components/Button";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { ProductSearch } from "../components/ProductSearch";
-import Header from "../../../shared/components/Header";
-import { useGetProducts } from "../hooks/useGetProducts";
-import { InfoModal } from "../../../shared/components/feedback/InfoModal";
-import { Spinner } from "../../../shared/components/feedback/Spinner";
-import { getProducts } from "../services/productServices";
-import { ProductListItem } from "../components/ProductListItem";
+import { ProductSearch } from "../../features/products/components/ProductSearch";
+import Header from "../../shared/components/Header";
+import { useGetProducts } from "../../features/products/hooks/useGetProducts";
+import { InfoModal } from "../../shared/components/feedback/InfoModal";
+import { Spinner } from "../../shared/components/feedback/Spinner";
+import { getProducts } from "../../features/products/services/productServices";
+import { ProductListItem } from "../../features/products/components/ProductListItem";
 
 export const ViewProductList = () => {
 

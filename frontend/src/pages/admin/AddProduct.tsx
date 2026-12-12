@@ -3,17 +3,17 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 
-import { Sheet } from '../../../shared/animations/Sheet';
+import { Sheet } from '../../shared/animations/Sheet';
 
-import { CameraView } from '../../scanner/components/CameraView';
-import { Button } from '../../../shared/components/Button';
-import { Imput } from '../../../shared/components/Imput';
-import type { CreateProductDTO } from '../types/productType';
-import { createProductSchema } from '../schemas/product.schema';
-import { useCreateProduct } from '../hooks/useCreateProduct';
-import { Loading } from '../../../shared/components/feedback/Loading';
-import { ErrorModal } from '../../../shared/components/feedback/ErrorModal';
-import AdminHeader from '../../../shared/components/AdminHeader';
+import { CameraView } from '../../features/scanner/components/CameraView';
+import { Button } from '../../shared/components/Button';
+import { Imput } from '../../shared/components/Imput';
+import type { CreateProductDTO } from '../../features/products/types/productType';
+import { createProductSchema } from '../../features/products/schemas/product.schema';
+import { useCreateProduct } from '../../features/products/hooks/useCreateProduct';
+import { Loading } from '../../shared/components/feedback/Loading';
+import { ErrorModal } from '../../shared/components/feedback/ErrorModal';
+import AdminHeader from '../../shared/components/AdminHeader';
 
 export function AddProduct() {
 

@@ -2,16 +2,16 @@
 import { useState } from "react";
 
 // Componentes
-import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
-import { Loading } from "../../../shared/components/feedback/Loading";
-import { usePageTitle } from "../../../shared/layout/pageTitle";
-import { StockTable } from "../components/StockTable";
+import { ErrorModal } from "../../shared/components/feedback/ErrorModal";
+import { Loading } from "../../shared/components/feedback/Loading";
+import { usePageTitle } from "../../shared/layout/pageTitle";
+import { StockTable } from "../../features/stock/components/StockTable";
 
 // Hooks
-import { useGetProducts } from "../../products/hooks/useGetProducts";
-import { useAddStock } from "../hooks/useAddStock";
-import { useStockReviewForm } from "../hooks/useStockReviewForm";
-import { getActiveProducts } from "../../products/services/productServices";
+import { useGetProducts } from "../../features/products/hooks/useGetProducts";
+import { useAddStock } from "../../features/stock/hooks/useAddStock";
+import { useStockReviewForm } from "../../features/stock/hooks/useStockReviewForm";
+import { getActiveProducts } from "../../features/products/services/productServices";
 
 export function Stock() {
 

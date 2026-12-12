@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useAnimate } from "framer-motion";
 
-import { Imput } from "../../../shared/components/Imput";
-import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
+import { Imput } from "../../shared/components/Imput";
+import { ErrorModal } from "../../shared/components/feedback/ErrorModal";
 
-import { useLogin } from "../hooks/useLogin";
-import { circleTransition } from "../../../shared/utils/circleTransition";
-import { LoadingButton } from "../../../shared/components/feedback/LoadingButton";
+import { useLogin } from "../../features/auth/hooks/useLogin";
+import { circleTransition } from "../../shared/utils/circleTransition";
+import { LoadingButton } from "../../shared/components/feedback/LoadingButton";
 
 const springIn = { type: "spring", stiffness: 280, damping: 20 } as const;
 const springCard = { type: "spring", stiffness: 140, damping: 20 } as const;
