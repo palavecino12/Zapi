@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
 // Componentes
@@ -9,25 +10,59 @@ import { SalesHistoryTable } from "../components/SalesHistoryTable";
 import { useGetSalesHistory } from "../hooks/useGetSalesHistory";
 import { getTodayKey, isValidDateKey } from "../utils/salesHistoryFormatters";
 
+const STORAGE_KEY = "zapi_sales_history_date";
+
+// sessionStorage puede fallar (modo privado, bloqueado): nunca rompemos la pantalla por eso.
+const readSavedDate = () => {
+    try {
+        return sessionStorage.getItem(STORAGE_KEY);
+    } catch {
+        return null;
+    }
+};
+
+const saveDate = (date: string | null) => {
+    try {
+        if (date) sessionStorage.setItem(STORAGE_KEY, date);
+        else sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+        // Sin storage, la fecha solo vive en la URL.
+    }
+};
+
+// Fecha con formato válido, que exista y que no sea futura.
+const isUsable = (value: string | null, today: string): value is string =>
+    !!value && isValidDateKey(value) && value <= today;
+
 export function SalesHistory() {
     const [searchParams, setSearchParams] = useSearchParams();
 
     const today = getTodayKey();
     const dateParam = searchParams.get("date");
 
-    // Fecha válida y no futura; si no, hoy.
-    const date =
-        dateParam && isValidDateKey(dateParam) && dateParam <= today
-            ? dateParam
+    // Prioridad: fecha de la URL -> última fecha guardada (si la URL no trae ninguna) -> hoy.
+    const savedDate = readSavedDate();
+    const date = isUsable(dateParam, today)
+        ? dateParam
+        : !dateParam && isUsable(savedDate, today)
+            ? savedDate
             : today;
+
+    // Si restauramos una fecha guardada, la reflejamos en la URL (para recargar o copiar el link).
+    useEffect(() => {
+        if (!dateParam && date !== today) {
+            setSearchParams({ date }, { replace: true });
+        }
+    }, [dateParam, date, today, setSearchParams]);
 
     const { day, loading, error } = useGetSalesHistory(date);
 
     const handleDateChange = (next: string) => {
-        setSearchParams(
-            next === getTodayKey() ? {} : { date: next },
-            { replace: true }
-        );
+        const isToday = next === getTodayKey();
+
+        // Guardar ANTES de tocar la URL; si no, "Hoy" restauraría la fecha vieja.
+        saveDate(isToday ? null : next);
+        setSearchParams(isToday ? {} : { date: next }, { replace: true });
     };
 
     return (

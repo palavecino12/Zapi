@@ -1,8 +1,11 @@
 import type { SaleHistoryDay } from "../types/salesType";
 import { DateNavigator } from "./DateNavigator";
 import { SaleCard } from "./SaleCard";
-import { formatCurrency, formatPaymentMethod, formatTime } from "../utils/salesHistoryFormatters";
-import { COLUMNS, SalesTableSkeleton } from "./SalesTableSkeleton";
+import { formatCurrency, formatTime } from "../utils/salesHistoryFormatters";
+import { SalesTableSkeleton } from "./SalesTableSkeleton";
+
+const COLUMNS =
+    "md:grid md:grid-cols-[minmax(0,1fr)_10rem_16rem] md:gap-4 md:px-12";
 
 interface SalesHistoryTableProps {
     date: string;
@@ -39,7 +42,7 @@ export function SalesHistoryTable({
                         <span className="font-semibold text-gray-800">
                             {day.totalSales} {day.totalSales === 1 ? "venta" : "ventas"}
                         </span>
-                        {" · "}
+                        {" | "}
                         <span className="font-semibold text-violet-700">
                             {formatCurrency(day.totalAmount)}
                         </span>
@@ -53,9 +56,8 @@ export function SalesHistoryTable({
 
                 {/* Encabezados de columnas: desktop */}
                 <div className={`${COLUMNS} sticky top-0 z-10 hidden border-b border-divider bg-white py-3 text-sm font-medium text-gray-500 md:grid`}>
-                    <span>Hora</span>
                     <span>Productos</span>
-                    <span>Método de pago</span>
+                    <span>Hora</span>
                     <span className="text-right">Total</span>
                 </div>
 
@@ -81,10 +83,7 @@ export function SalesHistoryTable({
                                     key={sale.id}
                                     className={`${COLUMNS} grid items-start border-b border-divider py-3 text-base leading-6 transition-colors last:border-b-0 hover:bg-gray-50`}
                                 >
-                                    <span className="font-medium text-gray-800">
-                                        {formatTime(sale.payment.createdAt)} hs
-                                    </span>
-
+                                    {/* Productos */}
                                     <ul className="min-w-0">
                                         {sale.items.map((item) => (
                                             <li key={item.id} className="truncate text-gray-600">
@@ -96,10 +95,12 @@ export function SalesHistoryTable({
                                         ))}
                                     </ul>
 
-                                    <span className="text-gray-600">
-                                        {formatPaymentMethod(sale.payment.paymentMethod)}
+                                    {/* Hora */}
+                                    <span className="font-medium text-gray-800">
+                                        {formatTime(sale.payment.createdAt)} hs
                                     </span>
 
+                                    {/* Total */}
                                     <span className="text-right font-semibold text-violet-700">
                                         {formatCurrency(sale.total)}
                                     </span>

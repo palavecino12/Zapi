@@ -3,9 +3,9 @@ import { Check, Plus, ClipboardCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { ProductSearch } from "../../products/components/ProductSearch";
-import { StockItem } from "../../stock/components/StockItem";
+import { StockItem } from "./StockItem";
 import type { Product } from "../../products/types/productType";
-import { StockTableSkeleton } from "../../stock/components/StockTableSkeleton";
+import { StockTableSkeleton } from "./StockTableSkeleton";
 
 const COLUMNS =
     "md:grid md:grid-cols-[minmax(0,1fr)_10rem_16rem] md:gap-4 md:px-12";

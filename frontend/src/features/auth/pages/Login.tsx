@@ -2,13 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useAnimate } from "framer-motion";
 
-import { Button } from "../../../shared/components/Button";
 import { Imput } from "../../../shared/components/Imput";
-import { Loading } from "../../../shared/components/feedback/Loading";
 import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
 
 import { useLogin } from "../hooks/useLogin";
 import { circleTransition } from "../../../shared/utils/circleTransition";
+import { LoadingButton } from "../../../shared/components/feedback/LoadingButton";
 
 const springIn = { type: "spring", stiffness: 280, damping: 20 } as const;
 const springCard = { type: "spring", stiffness: 140, damping: 20 } as const;
@@ -58,9 +57,6 @@ export function Login() {
 
   return (
     <>
-      {/* Feedback de carga y errores */}
-      {loading && <Loading message="Iniciando sesión..." />}
-
       <ErrorModal
         error={error ? "No se pudo iniciar sesión. Verificá tus credenciales." : null}
       />
@@ -136,35 +132,41 @@ export function Login() {
                 className="flex flex-col gap-4"
                 onSubmit={handleSubmit}
               >
-                <Imput
-                  label="Usuario"
-                  type="text"
-                  placeholder="Ingresa tu usuario"
-                  name="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  autoComplete="username"
-                  required
-                />
-
-                <Imput
-                  label="Contraseña"
-                  type="password"
-                  placeholder="Ingresa tu contraseña"
-                  name="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  required
-                />
-
-                <Button
-                  type="submit"
-                  className="mt-2 w-full!"
+                <fieldset
                   disabled={loading}
+                  className="flex flex-col gap-4 disabled:opacity-70"
                 >
-                  {loading ? "Ingresando..." : "Entrar"}
-                </Button>
+                  <Imput
+                    label="Usuario"
+                    type="text"
+                    placeholder="Ingresa tu usuario"
+                    name="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    autoComplete="username"
+                    required
+                  />
+
+                  <Imput
+                    label="Contraseña"
+                    type="password"
+                    placeholder="Ingresa tu contraseña"
+                    name="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    required
+                  />
+
+                  <LoadingButton
+                    type="submit"
+                    loading={loading}
+                    loadingText="Ingresando..."
+                    className="mt-2 w-full!"
+                  >
+                    Entrar
+                  </LoadingButton>
+                </fieldset>
               </form>
             </motion.div>
           )}

@@ -79,13 +79,6 @@ export const ProductTable = ({
                 </div>
             </div>
 
-            {/* Aviso informativo */}
-            {!showInactive && !loading && !hasError && (
-                <p className="mx-2 mb-2 shrink-0 rounded-xl bg-gray-100 px-3 py-2 text-center text-sm text-gray-500 md:m-0 md:rounded-none md:border-b md:border-divider md:px-12">
-                    Estos son los productos que ven tus clientes. Los ocultos y los que no tienen stock no aparecen.
-                </p>
-            )}
-
             {/* Nombres de columnas (solo desktop) */}
             <div className={`${COLUMNS} hidden shrink-0 overflow-hidden border-b border-divider py-3 text-sm font-medium text-gray-500 [scrollbar-gutter:stable]`}>
                 <span>Producto</span>
