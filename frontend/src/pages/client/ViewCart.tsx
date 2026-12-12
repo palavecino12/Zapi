@@ -4,7 +4,6 @@ import { Button } from "../../shared/components/Button";
 import { Barcode } from 'lucide-react';
 import { List } from 'lucide-react';
 import { CreditCard } from "lucide-react";
-import Header from "../../shared/components/Header";
 import { useCart } from "../../features/cart/hooks/useCart";
 import { useCheckout } from "../../features/sales/hooks/useCheckout";
 import { Loading } from "../../shared/components/feedback/Loading";
@@ -34,9 +33,7 @@ export const ViewCart = () => {
       {/* Componente loading */}
       {loading && <Loading />}
 
-      <div className="h-dvh flex flex-col items-center overflow-hidden">
-        <Header title="Mi Carrito" />
-
+      <div className="h-full flex flex-col items-center overflow-hidden">
         <CartList carrito={items} />
 
         <div className="w-full flex flex-col items-center gap-3 py-4 shrink-0 px-3">

@@ -30,7 +30,7 @@ export const ViewScan = () => {
       {/* Componente loading */}
       {loading && <Loading />}
 
-      <div className="h-dvh flex flex-col overflow-hidden">
+      <div className="h-full flex flex-col overflow-hidden">
 
         {/* Cámara */}
         <div className="w-full flex justify-center p-4">

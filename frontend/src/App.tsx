@@ -9,6 +9,8 @@ import { ViewScan } from "./pages/client/ViewScan";
 import { ViewCart } from "./pages/client/ViewCart";
 import { ViewProductList } from "./pages/client/ViewProductList";
 
+import ClientLayout from "./shared/layout/clientLayout";
+
 // Admin
 import AppLayout from "./shared/layout/appLayout";
 import { Login } from "./pages/admin/Login";
@@ -36,9 +38,11 @@ function App() {
 
                 {/* Cliente */}
                 <Route path="/" element={<Home />} />
-                <Route path="/cart" element={<ViewCart />} />
-                <Route path="/scan" element={<ViewScan />} />
-                <Route path="/list" element={<ViewProductList />} />
+                <Route element={<ClientLayout />}>
+                    <Route path="/cart" element={<ViewCart />} />
+                    <Route path="/scan" element={<ViewScan />} />
+                    <Route path="/list" element={<ViewProductList />} />
+                </Route>
 
                 {/* Feedback */}
                 <Route path="/success" element={<SuccessFeedback />} />

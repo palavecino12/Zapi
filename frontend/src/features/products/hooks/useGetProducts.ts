@@ -9,7 +9,7 @@ type GetProductsFunction = () => Promise<Product[]>;
 export const useGetProducts = (getProductsFn: GetProductsFunction) => {
     const [products, setProducts] = useState<Product[]>([]);
     const [error, setError] = useState<string | null>(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     const [refresh, setRefresh] = useState(false);
 
