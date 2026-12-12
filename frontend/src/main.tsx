@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import { MotionConfig } from 'framer-motion'
 import './index.css'
 import App from './App.tsx'
 import { CartProvider } from './features/cart/context/CartProvider.tsx'
@@ -8,7 +9,10 @@ import { AuthProvider } from './features/auth/context/AuthProvider.tsx'
 createRoot(document.getElementById('root')!).render(
   <CartProvider>
     <AuthProvider>
-      <App />
+      {/* Respeta la opción "reducir movimiento" del sistema */}
+      <MotionConfig reducedMotion="user">
+        <App />
+      </MotionConfig>
     </AuthProvider>
   </CartProvider>
 )

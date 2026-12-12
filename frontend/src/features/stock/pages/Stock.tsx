@@ -4,6 +4,7 @@ import { useState } from "react";
 // Componentes
 import { ErrorModal } from "../../../shared/components/feedback/ErrorModal";
 import { Loading } from "../../../shared/components/feedback/Loading";
+import { usePageTitle } from "../../../shared/layout/pageTitle";
 import AdminHeader from "../../../shared/components/AdminHeader";
 import { StockTable } from "../components/StockTable";
 
@@ -54,6 +55,8 @@ export function Stock() {
         review.reset();
         setIsReviewing(false);
     };
+
+    usePageTitle(isReviewing ? "Revisión de stock" : null);
 
     // SUMA DE STOCK
 
@@ -112,13 +115,6 @@ export function Stock() {
                 {/* Encabezado */}
                 <div className="shrink-0">
                     <AdminHeader title={isReviewing ? "Revisión de stock" : "Stocks"} />
-                </div>
-
-                {/* Ruta: desktop */}
-                <div className="mx-auto hidden w-full max-w-7xl shrink-0 px-6 pt-5 pb-4 md:block">
-                    <h1 className="text-xl font-semibold text-gray-400">
-                        Panel Administrador / <span className="text-gray-800">{isReviewing ? "Revisión de stock" : "Stock"}</span>
-                    </h1>
                 </div>
 
                 {/* Tabla de stock */}

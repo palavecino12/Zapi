@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useIsPresent } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
 
 // Componentes
@@ -37,6 +38,9 @@ const isUsable = (value: string | null, today: string): value is string =>
 export function SalesHistory() {
     const [searchParams, setSearchParams] = useSearchParams();
 
+    // false mientras la pantalla se está yendo con la animación.
+    const isPresent = useIsPresent();
+
     const today = getTodayKey();
     const dateParam = searchParams.get("date");
 
@@ -50,10 +54,10 @@ export function SalesHistory() {
 
     // Si restauramos una fecha guardada, la reflejamos en la URL (para recargar o copiar el link).
     useEffect(() => {
-        if (!dateParam && date !== today) {
+        if (isPresent && !dateParam && date !== today) {
             setSearchParams({ date }, { replace: true });
         }
-    }, [dateParam, date, today, setSearchParams]);
+    }, [isPresent, dateParam, date, today, setSearchParams]);
 
     const { day, loading, error } = useGetSalesHistory(date);
 
@@ -77,13 +81,6 @@ export function SalesHistory() {
                 {/* Encabezado */}
                 <div className="shrink-0">
                     <AdminHeader title="Historial de Ventas" />
-                </div>
-
-                {/* Ruta: desktop */}
-                <div className="mx-auto hidden w-full max-w-7xl shrink-0 px-6 pt-5 pb-4 md:block">
-                    <h1 className="text-xl font-semibold text-gray-400">
-                        Panel Administrador / <span className="text-gray-800">Historial de Ventas</span>
-                    </h1>
                 </div>
 
                 {/* Tabla de ventas */}

@@ -1,6 +1,10 @@
 
 import { Check, Plus, ClipboardCheck } from "lucide-react";
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+
+import { SlideText } from "../../../shared/animations/SlideText";
+import { QUICK, SOFT } from "../../../shared/animations/transitions";
 
 import { ProductSearch } from "../../products/components/ProductSearch";
 import { StockItem } from "./StockItem";
@@ -73,6 +77,8 @@ export function StockTable({
         inputs[inputs.indexOf(input) + 1]?.focus();
     };
 
+    const mode = !isReviewing ? "idle" : confirmingCancel ? "confirm" : "review";
+
     const message = hasError
         ? "No se pudieron cargar los productos."
         : products.length === 0
@@ -90,7 +96,16 @@ export function StockTable({
                 </div>
 
                 {/* Acciones: desktop */}
-                <div className="hidden shrink-0 items-center gap-3 md:flex">
+                <div className="hidden shrink-0 items-center md:flex">
+                    <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                        key={mode}
+                        className="flex items-center gap-3"
+                        initial={{ opacity: 0, x: 12 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -8 }}
+                        transition={QUICK}
+                    >
 
                     {!isReviewing ? (
                         <button
@@ -146,13 +161,23 @@ export function StockTable({
                         </>
                     )}
 
+                    </motion.div>
+                    </AnimatePresence>
                 </div>
 
             </div>
 
             {/* Acciones: mobile (flotan sobre el menú) */}
             {!loading && !hasError && (
-                <div className="fixed bottom-20 left-0 z-40 w-full px-4 md:hidden">
+                <div className="absolute bottom-2 left-0 z-40 w-full px-4 md:hidden">
+                    <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                        key={isReviewing ? "review" : "idle"}
+                        initial={{ opacity: 0, y: 24 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 24 }}
+                        transition={QUICK}
+                    >
                     {!isReviewing ? (
                         <button
                             type="button"
@@ -208,6 +233,8 @@ export function StockTable({
                             )}
                         </div>
                     )}
+                    </motion.div>
+                    </AnimatePresence>
                 </div>
             )}
 
@@ -215,7 +242,7 @@ export function StockTable({
             <div className={`${COLUMNS} hidden shrink-0 border-b border-divider py-3 text-sm font-medium text-gray-500 md:grid`}>
                 <span>Producto</span>
                 <span>Stock actual</span>
-                <span>{isReviewing ? "Stock físico" : "Acciones"}</span>
+                <span><SlideText text={isReviewing ? "Stock físico" : "Acciones"} /></span>
             </div>
 
             {/* Productos */}
@@ -230,7 +257,15 @@ export function StockTable({
                 ) : (
                     <>
                         {/* MOBILE */}
-                        <ul className="md:hidden">
+                        <AnimatePresence mode="wait" initial={false}>
+                        <motion.ul
+                            key={isReviewing ? "review" : "stock"}
+                            className="md:hidden"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0 }}
+                            transition={QUICK}
+                        >
                             {products.map((product) =>
                                 isReviewing ? (
                                     <ReviewStockItem
@@ -252,7 +287,8 @@ export function StockTable({
                                     />
                                 )
                             )}
-                        </ul>
+                        </motion.ul>
+                        </AnimatePresence>
 
                         {/* DESKTOP: tabla */}
                         <div className="hidden md:block">
@@ -282,7 +318,15 @@ export function StockTable({
                                         </span>
 
                                         {/* Acciones */}
-                                        <div className="flex items-center gap-3">
+                                        <AnimatePresence mode="wait" initial={false}>
+                                        <motion.div
+                                            key={isReviewing ? "review" : "stock"}
+                                            className="flex items-center gap-3"
+                                            initial={{ opacity: 0, x: 14 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, transition: QUICK }}
+                                            transition={SOFT}
+                                        >
 
                                             {isReviewing ? (
                                                 <input
@@ -337,7 +381,8 @@ export function StockTable({
                                                 </button>
                                             )}
 
-                                        </div>
+                                        </motion.div>
+                                        </AnimatePresence>
                                     </div>
                                 );
                             })}

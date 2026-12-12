@@ -71,7 +71,7 @@ export const ProductTable = ({
                         type="button"
                         onClick={onAdd}
                         aria-label="Agregar producto"
-                        className="fixed bottom-20 right-6 z-50 flex cursor-pointer items-center justify-center gap-2 rounded-full bg-violet-600 p-4 text-white shadow-lg transition-all hover:bg-violet-700 active:scale-95 md:static md:h-12 md:rounded-xl md:px-5 md:py-0 md:text-sm md:font-medium md:shadow-md"
+                        className="absolute bottom-2 right-6 z-50 flex cursor-pointer items-center justify-center gap-2 rounded-full bg-violet-600 p-4 text-white shadow-lg transition-all hover:bg-violet-700 active:scale-95 md:static md:h-12 md:rounded-xl md:px-5 md:py-0 md:text-sm md:font-medium md:shadow-md"
                     >
                         <Plus size={22} />
                         <span className="hidden md:inline">Agregar producto</span>

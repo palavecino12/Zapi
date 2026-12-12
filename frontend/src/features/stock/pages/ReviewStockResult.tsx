@@ -1,19 +1,18 @@
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
-import type {ReviewStockDTO,ReviewStockResult} from "../types/reviewStockTypes";
+import type {
+    ReviewStockDTO,
+    ReviewStockResult,
+} from "../types/reviewStockTypes";
 
 export const ReviewStockResultPage = () => {
-
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Recuperamos los datos enviados mediante navigate.
     const state = location.state as { reviewStock?: ReviewStockDTO } | null;
-
     const reviewData = state?.reviewStock;
 
-    // Verificamos que existan resultados.(esto lo tengo qeu reemplazar por el modal)
     if (!reviewData) {
         return (
             <div className="min-h-dvh flex flex-col items-center justify-center p-6 text-center">
@@ -43,28 +42,28 @@ export const ReviewStockResultPage = () => {
 
     const incorrectProducts = reviewData.results.length - correctProducts;
 
-    // Renderiza el resultado individual de cada producto.
     const renderProductResult = (item: ReviewStockResult) => {
-
         const isCorrect = item.status === "correct";
 
         return (
             <div
                 key={item.product.code}
-                className={`flex items-center justify-between gap-3 p-4 rounded-xl border ${
+                className={`flex items-center justify-between gap-3 rounded-xl border p-4 ${
                     isCorrect
-                        ? "bg-green-50 border-green-200"
-                        : "bg-red-50 border-red-200"
+                        ? "border-green-200 bg-green-50"
+                        : "border-red-200 bg-red-50"
                 }`}
             >
                 <div className="min-w-0 flex-1">
-                    <p className="font-medium text-gray-800 truncate">
+                    <p className="truncate font-medium text-gray-800">
                         {item.product.name}
                     </p>
 
-                    <p className={`text-sm mt-1 font-medium ${
-                        isCorrect ? "text-green-700" : "text-red-700"
-                    }`}>
+                    <p
+                        className={`mt-1 text-sm font-medium ${
+                            isCorrect ? "text-green-700" : "text-red-700"
+                        }`}
+                    >
                         {item.status === "correct" && "Stock correcto"}
 
                         {item.status === "missing" &&
@@ -77,15 +76,9 @@ export const ReviewStockResultPage = () => {
 
                 <div className="shrink-0">
                     {isCorrect ? (
-                        <CheckCircle2
-                            size={26}
-                            className="text-green-600"
-                        />
+                        <CheckCircle2 size={26} className="text-green-600" />
                     ) : (
-                        <AlertTriangle
-                            size={26}
-                            className="text-red-600"
-                        />
+                        <AlertTriangle size={26} className="text-red-600" />
                     )}
                 </div>
             </div>
@@ -93,96 +86,101 @@ export const ReviewStockResultPage = () => {
     };
 
     return (
-        <main className="min-h-dvh bg-gray-50 px-4 py-6 sm:px-6">
+        <main className="min-h-dvh bg-gray-50 px-4 py-6 sm:px-6 md:flex md:items-center md:justify-center md:p-8">
 
-            <div className="max-w-xl mx-auto">
+            <div className="mx-auto w-full max-w-xl md:max-w-4xl">
 
-                {/* Encabezado */}
-                <header className="mb-6">
-                    <h1 className="text-2xl font-bold text-gray-900">
-                        Resultado de revisión
-                    </h1>
+                <div className="md:rounded-2xl md:border md:border-gray-200 md:bg-white md:p-8 md:shadow-lg">
 
-                    <p className="text-gray-500 text-sm mt-1">
-                        Resumen del inventario revisado.
-                    </p>
-                </header>
+                    {/* Encabezado */}
+                    <header className="mb-6">
+                        <h1 className="text-2xl font-bold text-gray-900">
+                            Resultado de revisión
+                        </h1>
 
-                {/* Resumen general */}
-                <section className="bg-white rounded-2xl border border-gray-200 p-5 mb-6 shadow-sm">
+                        <p className="mt-1 text-sm text-gray-500">
+                            Resumen del inventario revisado.
+                        </p>
+                    </header>
 
-                    <p className="text-sm text-gray-900 mb-4">
-                        Productos revisados: {reviewData.results.length}
-                    </p>
+                    {/* Resumen general */}
+                    <section className="mb-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:shadow-none">
 
-                    <div className="grid grid-cols-2 gap-3">
+                        <p className="mb-4 text-sm font-medium text-gray-900">
+                            Productos revisados: {reviewData.results.length}
+                        </p>
 
-                        <div className="bg-green-50 rounded-xl p-3">
-                            <p className="text-sm text-green-700">
-                                Correctos
-                            </p>
+                        <div className="grid grid-cols-2 gap-3">
 
-                            <p className="text-2xl font-bold text-green-700">
-                                {correctProducts}
-                            </p>
+                            <div className="rounded-xl bg-green-50 p-3">
+                                <p className="text-sm text-green-700">
+                                    Correctos
+                                </p>
+
+                                <p className="text-2xl font-bold text-green-700">
+                                    {correctProducts}
+                                </p>
+                            </div>
+
+                            <div className="rounded-xl bg-red-50 p-3">
+                                <p className="text-sm text-red-700">
+                                    Con diferencias
+                                </p>
+
+                                <p className="text-2xl font-bold text-red-700">
+                                    {incorrectProducts}
+                                </p>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    {/* Lista de productos */}
+                    <section className="mb-6">
+
+                        <h2 className="mb-3 font-semibold text-gray-800">
+                            Detalle de productos
+                        </h2>
+
+                        <div className="flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-4">
+                            {reviewData.results.map(renderProductResult)}
                         </div>
 
-                        <div className="bg-red-50 rounded-xl p-3">
-                            <p className="text-sm text-red-700">
-                                Con diferencias
-                            </p>
+                    </section>
 
-                            <p className="text-2xl font-bold text-red-700">
-                                {incorrectProducts}
-                            </p>
-                        </div>
+                    {/* Aviso importante */}
+                    <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                        <div className="flex gap-3">
+                            <AlertTriangle
+                                size={22}
+                                className="shrink-0 text-amber-600"
+                            />
 
-                    </div>
-                </section>
+                            <div>
+                                <p className="text-sm font-semibold text-amber-800">
+                                    Información temporal
+                                </p>
 
-                {/* Lista de productos */}
-                <section className="mb-6">
-
-                    <h2 className="font-semibold text-gray-800 mb-3">
-                        Detalle de productos
-                    </h2>
-
-                    <div className="flex flex-col gap-3">
-                        {reviewData.results.map(renderProductResult)}
-                    </div>
-
-                </section>
-
-                {/* Aviso importante */}
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
-                    <div className="flex gap-3">
-                        <AlertTriangle
-                            size={22}
-                            className="text-amber-600 shrink-0"
-                        />
-
-                        <div>
-                            <p className="font-semibold text-amber-800 text-sm">
-                                Información temporal
-                            </p>
-
-                            <p className="text-sm text-amber-700 mt-1">
-                                Estos resultados no serán almacenados.
-                                Una vez que presiones Aceptar, no podrás
-                                volver a consultar este resumen.
-                            </p>
+                                <p className="mt-1 text-sm text-amber-700">
+                                    Estos resultados no serán almacenados.
+                                    Una vez que presiones Aceptar, no podrás
+                                    volver a consultar este resumen.
+                                </p>
+                            </div>
                         </div>
                     </div>
+
+                    {/* Botón aceptar */}
+                    <div className="border-gray-200 md:flex md:justify-end md:border-t md:pt-5">
+                        <button
+                            onClick={() => navigate("/admin/stock")}
+                            className="w-full rounded-xl bg-violet-600 py-4 font-semibold text-white transition-colors hover:bg-violet-700 md:w-48 md:cursor-pointer"
+                        >
+                            Aceptar
+                        </button>
+                    </div>
+
                 </div>
-
-                {/* Botón aceptar */}
-                <button
-                    onClick={() => navigate("/admin/stock")}
-                    className="w-full bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl py-4 transition-colors"
-                >
-                    Aceptar
-                </button>
-
             </div>
         </main>
     );

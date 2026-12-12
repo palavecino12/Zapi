@@ -150,13 +150,6 @@ export function Products() {
                     <AdminHeader title="Mis Productos" />
                 </div>
 
-                {/* Desktop: ruta */}
-                <div className="mx-auto hidden w-full max-w-7xl shrink-0 px-6 pt-5 pb-4 md:block">
-                    <h1 className="text-xl font-semibold text-gray-400">
-                        Panel Administrador / <span className="text-gray-800">Productos</span>
-                    </h1>
-                </div>
-
                 {/* Productos */}
                 <main className="mx-auto min-h-0 w-full max-w-7xl flex-1 md:px-6 md:pb-6">
                     <ProductTable

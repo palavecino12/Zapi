@@ -54,7 +54,7 @@ export const Statistics = () => {
 
             <AdminHeader title="Estadísticas" />
 
-            <main className="px-4 py-6 sm:px-6 space-y-6">
+            <main className="px-4 py-6 sm:px-6 space-y-6 md:mx-auto md:max-w-7xl md:pt-0">
 
                 {/* Encabezado */}
                 <div>
