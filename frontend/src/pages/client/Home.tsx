@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useAnimate } from "framer-motion";
+import { circleTransition } from "../../shared/utils/circleTransition";
 
 const springIn = { type: "spring", stiffness: 280, damping: 20 } as const;
 const springOut = { type: "spring", stiffness: 300, damping: 22 } as const;
@@ -20,7 +21,7 @@ export default function Home() {
       ["[data-text]", { opacity: 0, x: 0 }, { ...springOut, at: "<" }],
     ]);
 
-    const timer = setTimeout(() => navigate("/cart"), 2600);
+    const timer = setTimeout(() => circleTransition(() => navigate("/cart")), 2600);
 
     return () => {
       controls.stop();
