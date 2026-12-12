@@ -90,11 +90,24 @@ export function StockTable({
         <div className="flex h-full min-h-0 flex-col md:overflow-hidden md:rounded-2xl md:border md:border-divider md:bg-white md:shadow-sm">
 
             {/* Buscador y botón */}
-            <div className="flex shrink-0 items-center justify-between gap-2 p-2 md:gap-4 md:border-b md:border-divider md:px-12 md:py-4 md:h-20">
+            <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-3 md:gap-4 md:border-b md:border-divider md:px-12 md:py-4 md:h-20">
 
                 <div className="min-w-0 flex-1 md:max-w-md">
                     <ProductSearch setProductSearch={onSearch} />
                 </div>
+
+                {/* Mobile: el botón va junto al buscador, como en desktop */}
+                {!isReviewing && (
+                    <button
+                        type="button"
+                        onClick={onStartReview}
+                        disabled={loading || hasError}
+                        className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-violet-600 px-3.5 text-sm font-semibold text-white shadow-sm active:scale-95 disabled:opacity-50 md:hidden"
+                    >
+                        <ClipboardCheck size={19} />
+                        Revisar
+                    </button>
+                )}
 
                 {/* Acciones: desktop */}
                 <Reveal className="hidden shrink-0 items-center md:flex">
@@ -168,27 +181,17 @@ export function StockTable({
 
             </div>
 
-            {/* Acciones: mobile (flotan sobre el menú) */}
+            {/* Barra de la revisión: mobile (flota sobre el menú) */}
             {!loading && !hasError && (
-                <div className="absolute bottom-2 left-0 z-40 w-full px-4 md:hidden">
-                    <AnimatePresence mode="wait" initial={false}>
+                <div className="absolute bottom-2 left-0 z-40 w-full px-3 md:hidden">
+                    <AnimatePresence initial={false}>
+                    {isReviewing && (
                     <motion.div
-                        key={isReviewing ? "review" : "idle"}
                         initial={{ opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 24 }}
                         transition={QUICK}
                     >
-                    {!isReviewing ? (
-                        <button
-                            type="button"
-                            onClick={onStartReview}
-                            className="mx-auto flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-violet-600 px-16 py-3 text-white shadow-lg active:scale-95"
-                        >
-                            <ClipboardCheck size={21} />
-                            Revisar Stock
-                        </button>
-                    ) : (
                         <div className="mx-auto w-full max-w-md rounded-2xl border border-gray-200 bg-white p-3 shadow-lg">
                             <p className="mb-2 text-center text-sm text-gray-500">
                                 {confirmingCancel
@@ -233,8 +236,8 @@ export function StockTable({
                                 </div>
                             )}
                         </div>
-                    )}
                     </motion.div>
+                    )}
                     </AnimatePresence>
                 </div>
             )}
@@ -247,7 +250,8 @@ export function StockTable({
             </div>
 
             {/* Productos */}
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-48 [scrollbar-gutter:stable] md:px-0 md:pb-0">
+            <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 md:px-0 md:pb-0 md:[scrollbar-gutter:stable] ${isReviewing ? "pb-36" : "pb-3"}`}>
+                <div className="max-md:overflow-hidden max-md:rounded-2xl max-md:border max-md:border-divider max-md:bg-white">
 
                 {loading ? (
                     <StockTableSkeleton count={8} />
@@ -261,7 +265,7 @@ export function StockTable({
                         <AnimatePresence mode="wait" initial={false}>
                         <motion.ul
                             key={isReviewing ? "review" : "stock"}
-                            className="md:hidden"
+                            className="divide-y divide-divider md:hidden"
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0 }}
@@ -390,6 +394,7 @@ export function StockTable({
                         </div>
                     </Reveal>
                 )}
+                </div>
 
             </div>
         </div>

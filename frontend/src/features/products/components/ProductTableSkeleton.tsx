@@ -7,7 +7,7 @@ export function ProductTableSkeleton({ count = 8 }: { count?: number }) {
             {Array.from({ length: count }).map((_, index) => (
                 <div
                     key={index}
-                    className={`${COLUMNS} mb-2 flex items-center gap-2 rounded-xl border border-divider bg-white p-3 shadow-sm md:mb-0 md:rounded-none md:border-x-0 md:border-t-0 md:py-4 md:shadow-none`}
+                    className={`${COLUMNS} flex items-center gap-2 border-b border-divider bg-white px-4 py-4 last:border-b-0`}
                 >
                     {/* Nombre del producto */}
                     <div className="min-w-0 flex-1">

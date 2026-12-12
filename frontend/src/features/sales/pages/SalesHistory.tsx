@@ -71,7 +71,7 @@ export function SalesHistory() {
             />
 
             {/* Contenedor principal */}
-            <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-white md:bg-gray-50">
+            <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-gray-50">
 
                 {/* Tabla de ventas */}
                 <main className="mx-auto min-h-0 w-full max-w-7xl flex-1 md:px-6 md:pb-6">

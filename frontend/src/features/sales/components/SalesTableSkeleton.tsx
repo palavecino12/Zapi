@@ -9,7 +9,7 @@ export function SalesTableSkeleton({ count = 8 }: { count?: number }) {
             {Array.from({ length: count }).map((_, index) => (
                 <div
                     key={index}
-                    className={`${COLUMNS} mb-2 rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:mb-0 md:rounded-none md:border-x-0 md:border-t-0 md:py-3 md:shadow-none`}
+                    className={`${COLUMNS} border-b border-divider bg-white p-4 last:border-b-0 md:py-3`}
                 >
                     {/* MOBILE: estructura de SaleCard */}
                     <div className="md:hidden">

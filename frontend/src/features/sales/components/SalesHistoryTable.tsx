@@ -35,7 +35,7 @@ export function SalesHistoryTable({
         <div className="flex h-full min-h-0 flex-col md:overflow-hidden md:rounded-2xl md:border md:border-divider md:bg-white md:shadow-sm">
 
             {/* Navegador de fecha y resumen del día */}
-            <div className="flex shrink-0 flex-col gap-1 p-2 md:flex-row md:items-center md:justify-between md:gap-4 md:border-b md:border-divider md:px-12 md:py-4 md:h-20">
+            <div className="flex shrink-0 flex-col gap-1 px-3 py-3 md:flex-row md:items-center md:justify-between md:gap-4 md:border-b md:border-divider md:px-12 md:py-4 md:h-20">
 
                 <Reveal desktopOnly>
                     <DateNavigator date={date} onChange={onDateChange} />
@@ -56,7 +56,8 @@ export function SalesHistoryTable({
             </div>
 
             {/* Zona con scroll: el encabezado va adentro (sticky) para compartir ancho con las filas */}
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-35 [scrollbar-gutter:stable] md:px-0 md:pb-0">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 md:px-0 md:pb-0 md:[scrollbar-gutter:stable]">
+                <div className="max-md:overflow-hidden max-md:rounded-2xl max-md:border max-md:border-divider max-md:bg-white">
 
                 {/* Encabezados de columnas: desktop */}
                 <div className={`${COLUMNS} sticky top-0 z-10 hidden border-b border-divider bg-white py-3 text-sm font-medium text-gray-500 md:grid`}>
@@ -74,7 +75,7 @@ export function SalesHistoryTable({
                 ) : day && (
                     <Reveal key={date}>
                         {/* MOBILE: tarjetas */}
-                        <div className="flex flex-col gap-3 pt-1 md:hidden">
+                        <div className="divide-y divide-divider md:hidden">
                             {day.sales.map((sale) => (
                                 <SaleCard key={sale.id} sale={sale} />
                             ))}
@@ -113,6 +114,7 @@ export function SalesHistoryTable({
                         </div>
                     </Reveal>
                 )}
+                </div>
 
             </div>
         </div>

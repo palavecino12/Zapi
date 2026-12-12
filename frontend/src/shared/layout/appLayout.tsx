@@ -33,7 +33,7 @@ export default function AppLayout() {
 
     return (
         <PageTitleContext.Provider value={setCustomTitle}>
-            <div className="flex h-dvh flex-col overflow-hidden md:bg-gray-50">
+            <div className="flex h-dvh flex-col overflow-hidden bg-gray-50">
 
                 <motion.main
                     className="flex min-h-0 flex-1 flex-col overflow-hidden pb-20 md:pb-6 md:pt-24"

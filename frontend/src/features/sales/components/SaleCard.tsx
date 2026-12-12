@@ -9,7 +9,7 @@ type Props = {
 
 export function SaleCard({ sale }: Props) {
     return (
-        <article className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <article className="bg-white p-4">
 
             {/* Encabezado de la venta */}
             <div className="flex items-center justify-between gap-2">
