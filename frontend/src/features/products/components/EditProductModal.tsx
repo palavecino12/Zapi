@@ -1,9 +1,9 @@
-import React from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil } from "lucide-react";
 
+import { Modal } from "../../../shared/animations/Modal";
 import { Button } from "../../../shared/components/Button";
 import { Imput } from "../../../shared/components/Imput";
 import { updateProductSchema } from "../schemas/product.schema";
@@ -19,6 +19,10 @@ interface EditProductModalProps {
 
 export const EditProductModal: React.FC<EditProductModalProps> = ({open,product,onClose,onConfirm}) => {
 
+    // Al cerrar, primero se anima la salida y recién después se avisa al padre.
+    const [closing, setClosing] = useState(false);
+    const close = () => setClosing(true);
+
     // Configuramos React Hook Form y conectamos Zod.
     const {register,handleSubmit,formState: { errors }} = useForm<updateProductDTO>({
         resolver: zodResolver(updateProductSchema),
@@ -31,17 +35,11 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({open,product,
     // Se ejecuta únicamente si todos los campos pasan la validación.
     const onSubmit = (data: updateProductDTO) => {
         onConfirm(data);
-        onClose();
+        close();
     };
 
-    // Buscamos el contenedor donde se renderizará el modal.
-    const modalRoot = document.getElementById("modal");
-
-    // Si el modal está cerrado o no existe el contenedor, no lo mostramos.
-    if (!open || !modalRoot) return null;
-
-    return createPortal(
-        <div className="fixed inset-0 z-50 flex h-dvh items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
+    return (
+        <Modal open={open && !closing} onExited={onClose}>
 
             <div className="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-5 shadow-2xl">
 
@@ -93,7 +91,7 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({open,product,
                         <Button
                             type="button"
                             variant="secundario"
-                            onClick={onClose}
+                            onClick={close}
                         >
                             Cancelar
                         </Button>
@@ -107,7 +105,6 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({open,product,
                 </form>
 
             </div>
-        </div>,
-        modalRoot
+        </Modal>
     );
 };

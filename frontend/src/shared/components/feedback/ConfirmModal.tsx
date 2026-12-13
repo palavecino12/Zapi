@@ -1,6 +1,6 @@
 //Este es un modal que se usa para confirmar: ocular un producto, eliminarlo y recuperarlo
-import { createPortal } from "react-dom";
 import { TriangleAlert, EyeOff, RotateCcw } from "lucide-react";
+import { Modal } from "../../animations/Modal";
 import { Button } from "../Button";
 
 interface ConfirmModalProps {
@@ -13,16 +13,12 @@ interface ConfirmModalProps {
 
 export const ConfirmModal = ({ open, productName, action, onConfirm, onCancel }: ConfirmModalProps) => {
 
-    const modalRoot = document.getElementById("modal");
-
-    if (!open || !modalRoot) return null;
-
     const isDelete = action === "delete";
     const isRestore = action === "restore";
 
-    return createPortal(
-        <div className="fixed inset-0 z-50 flex h-dvh items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
-            <div className="flex w-full max-w-sm animate-in fade-in zoom-in-95 flex-col items-center rounded-xl border border-gray-200 bg-white p-5 shadow-2xl duration-200">
+    return (
+        <Modal open={open}>
+            <div className="flex w-full max-w-sm flex-col items-center rounded-xl border border-gray-200 bg-white p-5 shadow-2xl">
 
                 {/* Encabezado */}
                 <div className={`mb-3 flex h-14 w-14 items-center justify-center rounded-2xl ${isDelete
@@ -86,7 +82,6 @@ export const ConfirmModal = ({ open, productName, action, onConfirm, onCancel }:
                     </Button>
                 </div>
             </div>
-        </div>,
-        modalRoot
+        </Modal>
     );
 };

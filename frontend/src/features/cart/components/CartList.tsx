@@ -1,4 +1,5 @@
 import { CartItem } from "./CartItem";
+import { motion } from "framer-motion";
 import type { CartItemType } from "../types/cartType";
 import { CartEmpty } from "../components/CartEmpty";
 import { ScanInstruction } from "../../scanner/components/ScanInstruction";
@@ -21,10 +22,16 @@ function CartList({ carrito, mode = "Cart" }: Props) {
 
       {/* Em caso de no haber productos mostramos un icono */}
       {carrito.length === 0 ? (
-        mode === "Cart"
-          ? <CartEmpty />
-          : <div className="flex-1 flex items-center justify-center"><ScanInstruction /></div>
+        <motion.div
+          className="flex flex-1 flex-col justify-center"
+          initial={{ opacity: 0, y: 24, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 220, damping: 20 }}
+        >
+          {mode === "Cart" ? <CartEmpty /> : <ScanInstruction />}
+        </motion.div>
       ) : (
+        // ...la lista queda igual
         <>
           {/* Lista de productos */}
           <div className="flex-1 overflow-y-auto flex flex-col">

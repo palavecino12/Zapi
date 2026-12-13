@@ -18,7 +18,7 @@ export const Loading = ({
         <div className="fixed inset-0 z-50 flex h-dvh items-center justify-center bg-black/30 px-4 backdrop-blur-sm">
 
             {/* Contenedor */}
-            <div className="flex w-full max-w-[260px] flex-col items-center gap-5 rounded-2xl border border-gray-100 bg-white p-8 shadow-2xl">
+            <div className="flex w-full max-w-[270px] flex-col items-center gap-5 rounded-2xl border border-gray-100 bg-white p-8 shadow-2xl">
 
                 {/* Indicador de carga */}
                 <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-50">
