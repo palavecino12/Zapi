@@ -8,12 +8,12 @@ import type { Product } from '../../products/types/productType';
 interface CameraProps {
     mode: "client" | "admin";
     onScanProduct?: (product: Product) => void
-    onScanCode?: (code: string, existProduct: boolean) => void
+    onScanCode?: (code: string, product: Product | null) => void
 }
 
 export const CameraView = ({ mode, onScanCode, onScanProduct }: CameraProps) => {
 
-    const { videoRef, start, stop, product, loading, error, code, existProduct } = useScanner({ mode })
+    const { videoRef, start, stop, product, loading, error, code } = useScanner({ mode })
 
     //Siempre apuntan a la última versión de los callbacks del padre
     const onScanCodeRef = useRef(onScanCode)
@@ -39,9 +39,9 @@ export const CameraView = ({ mode, onScanCode, onScanProduct }: CameraProps) => 
     // Admin: avisamos al padre recién cuando la consulta terminó sin error
     useEffect(() => {
         if (mode === "admin" && code && !loading && !error) {
-            onScanCodeRef.current?.(code, existProduct)
+            onScanCodeRef.current?.(code, product)
         }
-    }, [mode, code, loading, error, existProduct])
+    }, [mode, code, loading, error, product])
 
     return (
         <>

@@ -2,7 +2,7 @@
 //se hace la llamada al service para traer el producto.
 import { useEffect, useRef, useState } from 'react'
 import { startScanner, stopScanner } from '../services/scannerService'
-import { getProductByCode } from '../../products/services/productServices'
+import { getProductByCode, getProductByCodeAdmin } from '../../products/services/productServices'
 import type { Product } from '../../products/types/productType'
 
 interface UseScannerOptions {
@@ -19,7 +19,6 @@ export const useScanner = ({ mode }: UseScannerOptions) => {
   const [code, setCode] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [product, setProduct] = useState<Product | null>(null);
-  const existProduct = mode === 'admin' && product !== null
   const [error, setError] = useState<string | null>(null)
 
   const start = () => {
@@ -46,7 +45,9 @@ export const useScanner = ({ mode }: UseScannerOptions) => {
         try {
           setCode(text);
 
-          const foundProduct = await getProductByCode(text);
+          const foundProduct = mode === 'admin'
+            ? await getProductByCodeAdmin(text)
+            : await getProductByCode(text);
 
           //Solo el cliente necesita saber que el producto no pertenece al negocio.
           //Para el admin, "no existe" es el caso esperado.
@@ -91,5 +92,5 @@ export const useScanner = ({ mode }: UseScannerOptions) => {
     }
   }, [])
 
-  return { videoRef, isScanning, code, loading, error, start, stop, product, existProduct }
+  return { videoRef, isScanning, code, loading, error, start, stop, product }
 }

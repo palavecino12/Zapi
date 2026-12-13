@@ -54,6 +54,21 @@ export const getProductByCode = async (code: string): Promise<Product | null> =>
 
 //SERVICIOS PARA EL ADMINISTRADOR
 
+//Service para traer los productos con code (activos e inactivos)
+export const getProductByCodeAdmin = async (code: string): Promise<Product | null> => {
+    const response = await authFetch(`${productsUrl}/code/${encodeURIComponent(code)}`);
+
+    if (response.status === 404) return null;
+
+    if (!response.ok) {
+        const errorResponse = await response.json();
+        throw new Error(errorResponse.message || "Error desconocido al obtener el producto");
+    }
+
+    const product: Product = await response.json();
+    return product;
+};
+
 //Service para traer todos los productos, activos e inactivos
 export const getAllProducts = async (): Promise<Product[]> => {
 
