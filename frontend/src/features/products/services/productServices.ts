@@ -31,9 +31,7 @@ export const getProducts = async (): Promise<Product[]> => {
 };
 
 //Service para traer un producto según su código
-export const getProductByCode = async (
-    code: string
-): Promise<Product | null> => {
+export const getProductByCode = async (code: string): Promise<Product | null> => {
 
     const url = `${productsUrl}/${encodeURIComponent(code)}`;
 
