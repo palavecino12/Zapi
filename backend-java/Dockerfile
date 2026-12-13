@@ -6,7 +6,8 @@ WORKDIR /app
 
 COPY . .
 
-RUN mvn clean package -DskipTests
+RUN chmod +x mvnw
+RUN ./mvnw clean package -DskipTests
 
 # Etapa 2: Ejecutar la aplicación
 FROM eclipse-temurin:21-jre
