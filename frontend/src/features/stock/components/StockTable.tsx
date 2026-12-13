@@ -12,6 +12,7 @@ import { StockItem } from "./StockItem";
 import { ReviewStockItem } from "./ReviewStockItem";
 import type { Product } from "../../products/types/productType";
 import { StockTableSkeleton } from "./StockTableSkeleton";
+import { Button } from "../../../shared/components/Button";
 
 const COLUMNS =
     "md:grid md:grid-cols-[minmax(0,1fr)_10rem_16rem] md:gap-4 md:px-12";
@@ -98,15 +99,16 @@ export function StockTable({
 
                 {/* Mobile: el botón va junto al buscador, como en desktop */}
                 {!isReviewing && (
-                    <button
-                        type="button"
+                    <Button
                         onClick={onStartReview}
                         disabled={loading || hasError}
-                        className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-violet-600 px-3.5 text-sm font-semibold text-white shadow-sm active:scale-95 disabled:opacity-50 md:hidden"
+                        variant="primario"
+                        size="none"
+                        className="h-11 shrink-0 justify-center rounded-xl px-3.5 text-sm font-semibold shadow-sm md:hidden"
                     >
                         <ClipboardCheck size={19} />
                         Revisar
-                    </button>
+                    </Button>
                 )}
 
                 {/* Acciones: desktop */}
@@ -122,56 +124,58 @@ export function StockTable({
                     >
 
                     {!isReviewing ? (
-                        <button
-                            type="button"
+                        <Button
                             onClick={onStartReview}
                             disabled={loading || hasError}
-                            className="flex h-12 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-violet-600 px-5 text-sm font-medium text-white shadow-md transition-all hover:bg-violet-700 hover:shadow-lg active:scale-95 disabled:cursor-default disabled:opacity-50"
+                            variant="primario"
+                            size="md"
+                            className="shadow-md"
                         >
                             <ClipboardCheck size={21} />
                             Revisar Stock
-                        </button>
+                        </Button>
                     ) : confirmingCancel ? (
                         <>
                             <span className="text-sm font-medium text-gray-800">
                                 ¿Descartar lo cargado?
                             </span>
-                            <button
-                                type="button"
+                            <Button
                                 onClick={() => setConfirmingCancel(false)}
-                                className="h-12 cursor-pointer rounded-xl border border-violet-600 px-5 text-sm font-medium text-violet-600 hover:bg-violet-50"
+                                variant="secundario"
+                                size="md"
                             >
                                 Seguir revisando
-                            </button>
-                            <button
-                                type="button"
+                            </Button>
+                            <Button
                                 onClick={handleDiscard}
-                                className="h-12 cursor-pointer rounded-xl bg-red-600 px-5 text-sm font-medium text-white hover:opacity-90"
+                                variant="peligro"
+                                size="md"
                             >
                                 Descartar
-                            </button>
+                            </Button>
                         </>
                     ) : (
                         <>
                             <span className="text-sm text-gray-500">
                                 {reviewCount} {reviewCount === 1 ? "producto cargado" : "productos cargados"}
                             </span>
-                            <button
-                                type="button"
+                            <Button
                                 onClick={handleCancel}
-                                className="h-12 cursor-pointer rounded-xl border border-violet-600 px-5 text-sm font-medium text-violet-600 hover:bg-violet-50"
+                                variant="secundario"
+                                size="md"
                             >
                                 Cancelar
-                            </button>
-                            <button
-                                type="button"
+                            </Button>
+                            <Button
                                 onClick={onSubmitReview}
                                 disabled={reviewCount === 0}
-                                className="flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-medium text-white shadow-md hover:bg-violet-700 active:scale-95 disabled:cursor-default disabled:opacity-50"
+                                variant="primario"
+                                size="md"
+                                className="shadow-md"
                             >
                                 <Check size={18} />
                                 Aceptar revisión
-                            </button>
+                            </Button>
                         </>
                     )}
 
@@ -201,38 +205,38 @@ export function StockTable({
 
                             {confirmingCancel ? (
                                 <div className="flex gap-3">
-                                    <button
-                                        type="button"
+                                    <Button
                                         onClick={() => setConfirmingCancel(false)}
-                                        className="h-11 flex-1 rounded-xl border border-violet-600 text-sm font-semibold text-violet-600"
+                                        variant="secundario"
+                                        size="mitad"
                                     >
                                         Seguir revisando
-                                    </button>
-                                    <button
-                                        type="button"
+                                    </Button>
+                                    <Button
                                         onClick={handleDiscard}
-                                        className="h-11 flex-1 rounded-xl bg-red-600 text-sm font-semibold text-white"
+                                        variant="peligro"
+                                        size="mitad"
                                     >
                                         Descartar
-                                    </button>
+                                    </Button>
                                 </div>
                             ) : (
                                 <div className="flex gap-3">
-                                    <button
-                                        type="button"
+                                    <Button
                                         onClick={handleCancel}
-                                        className="h-11 flex-1 rounded-xl border border-violet-600 text-sm font-semibold text-violet-600"
+                                        variant="secundario"
+                                        size="mitad"
                                     >
                                         Cancelar
-                                    </button>
-                                    <button
-                                        type="button"
+                                    </Button>
+                                    <Button
                                         onClick={onSubmitReview}
                                         disabled={reviewCount === 0}
-                                        className="h-11 flex-1 rounded-xl bg-violet-600 text-sm font-semibold text-white disabled:opacity-50"
+                                        variant="primario"
+                                        size="mitad"
                                     >
                                         Aceptar
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                         </div>
@@ -366,24 +370,25 @@ export function StockTable({
                                                         className="h-10 w-36 rounded-lg border border-violet-200 bg-violet-50 px-3 text-center font-semibold text-violet-700 outline-none transition-colors focus:border-violet-600 focus:bg-white"
                                                     />
 
-                                                    <button
-                                                        type="button"
+                                                    <Button
                                                         onClick={() => onConfirm(product.code)}
-                                                        className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 text-sm font-medium text-white shadow-sm transition-all hover:bg-violet-700 active:scale-95"
+                                                        variant="primario"
+                                                        size="sm"
+                                                        className="h-10"
                                                     >
                                                         <Check size={18} />
                                                         Confirmar
-                                                    </button>
+                                                    </Button>
                                                 </>
                                             ) : (
-                                                <button
-                                                    type="button"
+                                                <Button
                                                     onClick={() => onAdd(product.code)}
-                                                    className="flex cursor-pointer items-center gap-2 rounded-lg bg-violet-100 px-4 py-2 text-sm font-medium text-violet-600 shadow-sm transition-all hover:bg-violet-200 active:scale-95"
+                                                    variant="suave"
+                                                    size="sm"
                                                 >
                                                     <Plus size={18} />
                                                     Agregar stock
-                                                </button>
+                                                </Button>
                                             )}
 
                                         </motion.div>

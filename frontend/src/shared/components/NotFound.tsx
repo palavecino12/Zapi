@@ -1,6 +1,7 @@
 
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, SearchX } from "lucide-react";
+import { Button } from "./Button";
 
 export function NotFound() {
     const navigate = useNavigate();
@@ -37,18 +38,15 @@ export function NotFound() {
                 </div>
 
                 {/* Acción */}
-                <button
+                <Button
                     onClick={() => navigate("/")}
-                    className="inline-flex items-center justify-center gap-2
-                    bg-violet-600 hover:bg-violet-700
-                    text-white font-semibold
-                    px-6 py-3 rounded-xl
-                    transition-colors duration-200
-                    shadow-sm"
+                    variant="primario"
+                    size="none"
+                    className="justify-center rounded-xl px-6 py-3 font-semibold shadow-sm"
                 >
                     <ArrowLeft size={19} />
                     Volver al inicio
-                </button>
+                </Button>
 
                 <p className="mt-10 text-sm text-gray-400 font-medium">
                     Zapi · Kiosco de autogestión

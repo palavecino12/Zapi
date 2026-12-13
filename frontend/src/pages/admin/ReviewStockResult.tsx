@@ -6,6 +6,7 @@ import type {
     ReviewStockDTO,
     ReviewStockResult,
 } from "../../features/stock/types/reviewStockTypes";
+import { Button } from "../../shared/components/Button";
 
 export const ReviewStockResultPage = () => {
     const navigate = useNavigate();
@@ -27,12 +28,14 @@ export const ReviewStockResultPage = () => {
                     No se encontraron datos de una revisión de stock.
                 </p>
 
-                <button
+                <Button
                     onClick={() => navigate(-1)}
-                    className="mt-6 px-6 py-3 rounded-xl bg-violet-600 text-white font-medium"
+                    variant="primario"
+                    size="none"
+                    className="mt-6 justify-center rounded-xl px-6 py-3 font-medium"
                 >
                     Volver
-                </button>
+                </Button>
             </div>
         );
     }
@@ -175,12 +178,14 @@ export const ReviewStockResultPage = () => {
 
                         {/* Botón aceptar */}
                         <div className="border-gray-200 md:flex md:justify-end md:border-t md:pt-5">
-                            <button
+                            <Button
                                 onClick={close}
-                                className="w-full rounded-xl bg-violet-600 py-4 font-semibold text-white transition-colors hover:bg-violet-700 md:w-48 md:cursor-pointer"
+                                variant="primario"
+                                size="none"
+                                className="w-full justify-center rounded-xl py-4 font-semibold md:w-48"
                             >
                                 Aceptar
-                            </button>
+                            </Button>
                         </div>
 
                     </div>

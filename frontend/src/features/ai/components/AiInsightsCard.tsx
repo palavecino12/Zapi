@@ -1,3 +1,4 @@
+import { Button } from "../../../shared/components/Button";
 import { AlertCircle, RotateCcw, Sparkles } from "lucide-react"
 
 import type { Period } from "../../statistics/types/statisticsTypes"
@@ -50,15 +51,15 @@ const AiInsightsCard = ({ period }: AiInsightsCardProps) => {
                     </p>
                 </div>
 
-                <button
-                    type="button"
+                <Button
                     onClick={askAi}
                     disabled={loading}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    variant="primario"
+                    size="sm"
                 >
                     <Sparkles size={16} />
                     {loading ? "Consultando..." : "Consultar a la IA"}
-                </button>
+                </Button>
             </div>
 
             {loading && (
@@ -80,14 +81,15 @@ const AiInsightsCard = ({ period }: AiInsightsCardProps) => {
                         {error}
                     </p>
 
-                    <button
-                        type="button"
+                    <Button
                         onClick={askAi}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-100"
+                        variant="libre"
+                        size="none"
+                        className="justify-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-100"
                     >
                         <RotateCcw size={14} />
                         Reintentar
-                    </button>
+                    </Button>
                 </div>
             )}
 

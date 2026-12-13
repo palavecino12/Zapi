@@ -1,4 +1,5 @@
 import type { Product } from "../types/productType";
+import { Button } from "../../../shared/components/Button";
 
 type ProductListItemProps = {
     product: Product;
@@ -30,21 +31,18 @@ export const ProductListItem = ({
                 </div>
 
                 {/* Botón añadir o quitar */}
-                <button
-                    type="button"
+                <Button
                     onClick={() =>
                         selected
                             ? onRemove(product.id)
                             : onAdd(product)
                     }
-                    className={`flex h-10 w-[76px] shrink-0 touch-manipulation items-center justify-center rounded-xl p-2 text-sm font-semibold shadow-sm transition-all duration-200 active:shadow-inner ${
-                        selected
-                            ? "bg-red-200 text-red-700 active:bg-red-600 active:text-white"
-                            : "bg-violet-100 text-violet-600 active:bg-violet-600 active:text-white"
-                    }`}
+                    variant={selected ? "peligroSuave" : "suave"}
+                    size="none"
+                    className="h-10 w-[76px] shrink-0 justify-center rounded-xl text-sm font-semibold"
                 >
                     {selected ? "Quitar" : "Añadir"}
-                </button>
+                </Button>
 
             </div>
         </div>

@@ -1,5 +1,6 @@
 import { Check, Plus } from "lucide-react";
 import type { Product } from "../../../features/products/types/productType";
+import { Button } from "../../../shared/components/Button";
 
 type StockItemProps = {
     product: Product;
@@ -45,24 +46,24 @@ export function StockItem({
                         className="h-10 w-20 rounded-lg border border-violet-600 bg-violet-50 px-2 text-center text-base font-semibold text-violet-700 outline-none"
                     />
 
-                    <button
-                        type="button"
+                    <Button
                         onClick={onConfirm}
                         aria-label="Confirmar"
-                        className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-600 text-white active:scale-95"
+                        variant="primario"
+                        size="icono"
                     >
                         <Check size={21} />
-                    </button>
+                    </Button>
                 </div>
             ) : (
-                <button
-                    type="button"
+                <Button
                     onClick={onAdd}
                     aria-label={`Agregar stock a ${product.name}`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-600 active:scale-95 active:bg-violet-600 active:text-white"
+                    variant="suave"
+                    size="icono"
                 >
                     <Plus size={21} />
-                </button>
+                </Button>
             )}
 
         </li>

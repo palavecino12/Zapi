@@ -1,5 +1,6 @@
 import { CheckCircle } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Button } from "../Button";
 
 interface SuccessProps {
   text?: string
@@ -34,12 +35,14 @@ export const SuccessFeedback = ({ text = "Todo salió correctamente", redirectTo
         </p>
       </div>
 
-      <button
+      <Button
         onClick={() => navigate(finalRedirect, { replace: true })}
-        className="h-11 w-40 mt-6 bg-white text-green-500 rounded-lg font-semibold"
+          variant="blanco"
+          size="none"
+          className="mt-6 h-11 w-40 justify-center rounded-lg font-semibold text-green-500"
       >
         Inicio
-      </button>
+      </Button>
 
     </div>
   );

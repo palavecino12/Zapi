@@ -39,20 +39,16 @@ export const ViewCart = () => {
         <div className="w-full flex flex-col items-center gap-3 py-4 shrink-0 px-3">
           <div className="w-full flex flex-row items-center justify-center gap-3 min-w-0">
             <Button variant="secundario" onClick={() => navigate("/list")}>
-              <div className="flex items-center justify-center gap-2">
                 <List />Ver Lista
-              </div>
             </Button>
 
-            <Button variant="primario" onClick={() => navigate("/scan")}>
-              <div className="flex items-center justify-center gap-2">
+            <Button onClick={() => navigate("/scan")}>
                 <Barcode />Escanear
-              </div>
             </Button>
           </div>
 
           {items.length !== 0 && (
-            <Button onClick={handlePay} className="flex items-center justify-center gap-2 w-full ">
+            <Button onClick={handlePay} size="block">
               <CreditCard />Pagar
             </Button>
           )}

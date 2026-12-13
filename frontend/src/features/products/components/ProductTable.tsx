@@ -6,13 +6,11 @@ import { SOFT } from "../../../shared/animations/transitions";
 import { ProductSearch } from "./ProductSearch";
 import type { Product, updateProductDTO } from "../types/productType";
 import { ProductTableSkeleton } from "./ProductTableSkeleton";
+import { Button } from "../../../shared/components/Button";
 
 // Columnas en desktop: las comparten los títulos y las filas.
 const COLUMNS = "md:grid md:grid-cols-[minmax(0,1fr)_10rem_16rem] md:gap-4 md:px-12";
 // En mobile los botones muestran solo el icono; en desktop, icono y texto.
-const BUTTON = "flex cursor-pointer items-center gap-2 rounded-xl p-2 shadow-sm transition-all duration-200 hover:shadow-md active:scale-95 active:text-white md:rounded-lg md:px-3 md:text-sm md:font-medium";
-const VIOLET = "bg-violet-100 text-violet-600 hover:bg-violet-200 active:bg-violet-600";
-const RED = "bg-red-100 text-red-600 hover:bg-red-200 active:bg-red-600";
 
 interface ProductTableProps {
     products: Product[];
@@ -56,30 +54,31 @@ export const ProductTable = ({
                 </div>
 
                 <Reveal desktopOnly className="flex shrink-0 md:gap-3">
-                    <button
-                        type="button"
+                    <Button
                         onClick={onToggleInactive}
                         aria-label={showInactive ? "Ver visibles" : "Ver ocultos"}
                         aria-pressed={showInactive}
-                        className={`hidden h-12 min-w-12 cursor-pointer items-center justify-center md:flex gap-2 rounded-xl shadow-sm transition-all duration-200 hover:shadow-md md:px-4 md:text-sm md:font-medium ${showInactive ? "bg-violet-600 text-white" : "bg-violet-100 text-violet-600"
-                            }`}
+                        variant={showInactive ? "primario" : "suave"}
+                        size="none"
+                        className="h-12 min-w-12 justify-center rounded-xl shadow-sm hover:shadow-md max-md:hidden md:px-4 md:text-sm md:font-medium"
                     >
                         <EyeOff size={21} />
                         <span className="hidden md:inline">
                             <SlideText text={showInactive ? "Ver visibles" : "Ver ocultos"} />
                         </span>
-                    </button>
+                    </Button>
 
                     {/* En mobile es un botón flotante */}
-                    <button
-                        type="button"
+                    <Button
                         onClick={onAdd}
                         aria-label="Agregar producto"
-                        className="absolute bottom-2 right-6 z-50 flex cursor-pointer items-center justify-center gap-2 rounded-full bg-violet-600 p-4 text-white shadow-lg transition-all hover:bg-violet-700 active:scale-95 md:static md:h-12 md:rounded-xl md:px-5 md:py-0 md:text-sm md:font-medium md:shadow-md"
+                        variant="primario"
+                        size="none"
+                        className="absolute bottom-2 right-6 z-50 justify-center rounded-full p-4 shadow-lg md:static md:h-12 md:rounded-xl md:px-5 md:py-0 md:text-sm md:font-medium md:shadow-md"
                     >
                         <Plus size={22} />
                         <span className="hidden md:inline">Agregar producto</span>
-                    </button>
+                    </Button>
                 </Reveal>
             </div>
 
@@ -89,12 +88,13 @@ export const ProductTable = ({
                     const active = showInactive === hidden;
 
                     return (
-                        <button
+                        <Button
                             key={String(hidden)}
-                            type="button"
                             aria-pressed={active}
                             onClick={() => !active && onToggleInactive()}
-                            className={`relative h-9 text-sm font-semibold transition-colors ${active ? "text-violet-700" : "text-gray-500"}`}
+                            variant="libre"
+                            size="none"
+                            className={`relative h-9 justify-center text-sm font-semibold ${active ? "text-violet-700" : "text-gray-500"}`}
                         >
                             {active && (
                                 <motion.span
@@ -104,7 +104,7 @@ export const ProductTable = ({
                                 />
                             )}
                             <span className="relative">{hidden ? "Ocultos" : "Visibles"}</span>
-                        </button>
+                        </Button>
                     );
                 })}
             </div>
@@ -142,38 +142,38 @@ export const ProductTable = ({
 
                             <div className="flex shrink-0 gap-2 md:gap-3">
                                 {showInactive ? (
-                                    <button
-                                        type="button"
+                                    <Button
                                         onClick={() => onActivate(product.code)}
                                         aria-label={`Restaurar ${product.name}`}
-                                        className={`${BUTTON} ${VIOLET}`}
+                                        variant="suave"
+                                        size="accion"
                                     >
                                         <RotateCcw size={20} />
                                         <span className="hidden md:inline">Restaurar</span>
-                                    </button>
+                                    </Button>
                                 ) : (
                                     <>
-                                        <button
-                                            type="button"
+                                        <Button
                                             onClick={() => onEdit(product.code, {
                                                 name: product.name,
                                                 price: product.price
                                             })}
                                             aria-label={`Editar ${product.name}`}
-                                            className={`${BUTTON} ${VIOLET}`}
+                                            variant="suave"
+                                            size="accion"
                                         >
                                             <Pencil size={20} />
                                             <span className="hidden md:inline">Editar</span>
-                                        </button>
-                                        <button
-                                            type="button"
+                                        </Button>
+                                        <Button
                                             onClick={() => onHide(product.code)}
                                             aria-label={`Ocultar ${product.name}`}
-                                            className={`${BUTTON} ${RED}`}
+                                            variant="peligroSuave"
+                                            size="accion"
                                         >
                                             <EyeOff size={20} />
                                             <span className="hidden md:inline">Ocultar</span>
-                                        </button>
+                                        </Button>
                                     </>
                                 )}
                             </div>

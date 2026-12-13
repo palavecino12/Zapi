@@ -162,7 +162,8 @@ export function Login() {
                     type="submit"
                     loading={loading}
                     loadingText="Ingresando..."
-                    className="mt-2 w-full! md:cursor-pointer"
+                    size="block"
+                    className="mt-2"
                   >
                     Entrar
                   </LoadingButton>

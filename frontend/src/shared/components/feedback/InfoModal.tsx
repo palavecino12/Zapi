@@ -32,7 +32,7 @@ export const InfoModal = ({ open, children, onAccept }: ConfirmModalProps) => {
                     {children}
                 </div>
 
-                <Button className="flex justify-center items-center gap-7" onClick={onAccept}>
+                <Button onClick={onAccept}>
                     Aceptar
                 </Button>
 

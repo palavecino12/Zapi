@@ -1,35 +1,19 @@
-
 import { LoaderCircle } from "lucide-react";
-import { Button } from "../Button";
+import { Button, type ButtonProps } from "../Button";
 
-type Props = {
+type Props = ButtonProps & {
     loading: boolean;
     loadingText?: string;
-    children: React.ReactNode;
-    disabled?: boolean;
-    className?: string;
-    type?: "button" | "submit" | "reset";
 };
 
-export function LoadingButton({
-    loading,
-    loadingText = "Cargando...",
-    children,
-    disabled,
-    className,
-    type = "button",
-}: Props) {
+export function LoadingButton({ loading, loadingText = "Cargando...", children, disabled, ...props }: Props) {
     return (
-        <Button
-            type={type}
-            disabled={loading || disabled}
-            className={className}
-        >
+        <Button {...props} disabled={loading || disabled}>
             {loading ? (
-                <span className="flex items-center justify-center gap-2">
+                <>
                     <LoaderCircle className="h-4 w-4 animate-spin" />
                     {loadingText}
-                </span>
+                </>
             ) : (
                 children
             )}

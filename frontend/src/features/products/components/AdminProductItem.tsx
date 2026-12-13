@@ -1,6 +1,7 @@
 
 import { EyeOff, Pencil } from "lucide-react";
 import type { Product, updateProductDTO } from "../types/productType";
+import { Button } from "../../../shared/components/Button";
 
 type AdminProductItemProps = {
     product: Product;
@@ -33,27 +34,29 @@ export const AdminProductItem = ({ product, onEdit, onDelete }: AdminProductItem
                 <div className="flex shrink-0 gap-1 md:flex-col md:justify-center md:gap-2 md:border-l md:border-gray-100 md:pl-3">
 
                     {/* Editar */}
-                    <button
-                        type="button"
+                    <Button
                         onClick={() => onEdit(product.code, {
                             name: product.name,
                             price: product.price
                         })}
                         aria-label="Editar producto"
-                        className="rounded-xl bg-violet-100 p-2 text-violet-600 shadow-sm transition-all duration-200 hover:bg-violet-200 hover:shadow-md md:hover:scale-105 active:scale-95 active:bg-violet-600 active:text-white md:p-2.5 md:cursor-pointer"
+                        variant="suave"
+                        size="accion"
+                        className="md:hover:scale-105"
                     >
                         <Pencil size={22} strokeWidth={1.8} />
-                    </button>
+                    </Button>
 
                     {/* Ocultar */}
-                    <button
-                        type="button"
+                    <Button
                         onClick={() => onDelete(product.code)}
                         aria-label="Eliminar producto"
-                        className="rounded-xl bg-red-100 p-2 text-red-600 shadow-sm transition-all duration-200 hover:bg-red-200 hover:shadow-md md:hover:scale-105 active:scale-95 active:bg-red-600 active:text-white md:p-2.5 md:cursor-pointer"
+                        variant="peligroSuave"
+                        size="accion"
+                        className="md:hover:scale-105"
                     >
                         <EyeOff size={22} strokeWidth={1.8} />
-                    </button>
+                    </Button>
 
                 </div>
             </div>

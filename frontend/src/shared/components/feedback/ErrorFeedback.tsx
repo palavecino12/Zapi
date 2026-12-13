@@ -1,5 +1,6 @@
 import { XCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Button } from "../Button";
 
 interface ErrorProps {
     text?: string
@@ -23,11 +24,14 @@ export const ErrorFeedback = ({ text = "Lo sentimos, intente de nuevo mas tarde"
                 </p>
             </div>
 
-            <button
+            <Button
                 onClick={()=>navigate("/cart") }
-                className="h-11 w-40 mt-6 bg-white text-red-500 rounded-lg font-semibold">
+                variant="blanco"
+                size="none"
+                className="mt-6 h-11 w-40 justify-center rounded-lg font-semibold text-red-500"
+            >
                 Inicio
-            </button>
+            </Button>
 
         </div>
     );

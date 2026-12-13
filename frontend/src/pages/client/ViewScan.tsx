@@ -44,7 +44,7 @@ export const ViewScan = () => {
 
         {items.length !== 0 && (
           <div className="w-full flex flex-col items-center gap-3 py-4 shrink-0 px-3">
-            <Button onClick={handlePay} className="flex items-center justify-center gap-2 w-full">
+            <Button onClick={handlePay} size="block">
               <CreditCard />Pagar
             </Button>
           </div>

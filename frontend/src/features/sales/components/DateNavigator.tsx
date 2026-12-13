@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { DatePicker } from "./DatePicker";
 import { formatDateShort, getTodayKey, shiftDateKey } from "../utils/salesHistoryFormatters";
+import { Button } from "../../../shared/components/Button";
 
 type Props = {
     date: string;
     onChange: (date: string) => void;
 };
-
-const ARROW =
-    "flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-violet-600 transition-all hover:bg-violet-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent md:h-12 md:w-12";
 
 export function DateNavigator({ date, onChange }: Props) {
     const [pickerOpen, setPickerOpen] = useState(false);
@@ -48,44 +46,48 @@ export function DateNavigator({ date, onChange }: Props) {
     return (
         <div ref={wrapperRef} className="relative flex w-full items-center gap-1 md:w-auto">
 
-            <button
-                type="button"
+            <Button
                 aria-label="Día anterior"
                 onClick={() => onChange(shiftDateKey(date, -1))}
-                className={ARROW}
+                variant="texto"
+                size="icono"
+                className="md:h-12 md:w-12"
             >
                 <ChevronLeft size={22} />
-            </button>
+            </Button>
 
-            <button
-                type="button"
+            <Button
                 aria-haspopup="dialog"
                 aria-expanded={pickerOpen}
                 onClick={() => setPickerOpen((open) => !open)}
-                className="flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-violet-50 px-4 font-semibold text-violet-700 transition-colors hover:bg-violet-100 md:h-12 md:w-56 md:flex-none"
+                variant="libre"
+                size="none"
+                className="h-10 min-w-0 flex-1 justify-center rounded-lg bg-violet-50 px-4 font-semibold text-violet-700 hover:bg-violet-100 md:h-12 md:w-56 md:flex-none"
             >
                 <CalendarDays size={18} className="shrink-0" />
                 <span className="truncate">{formatDateShort(date)}</span>
-            </button>
+            </Button>
 
-            <button
-                type="button"
+            <Button
                 aria-label="Día siguiente"
                 disabled={isToday}
                 onClick={() => onChange(shiftDateKey(date, 1))}
-                className={ARROW}
+                variant="texto"
+                size="icono"
+                className="md:h-12 md:w-12"
             >
                 <ChevronRight size={22} />
-            </button>
+            </Button>
 
             {!isToday && (
-                <button
-                    type="button"
+                <Button
                     onClick={() => onChange(today)}
-                    className="h-10 shrink-0 cursor-pointer rounded-lg px-3 text-sm font-medium text-violet-600 transition-colors hover:bg-violet-100 md:h-12"
+                    variant="texto"
+                    size="none"
+                    className="h-10 shrink-0 rounded-lg px-3 text-sm font-medium md:h-12"
                 >
                     Hoy
-                </button>
+                </Button>
             )}
 
             {pickerOpen && (

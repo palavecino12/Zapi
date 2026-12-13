@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getTodayKey, toDateKey } from "../utils/salesHistoryFormatters";
+import { Button } from "../../../shared/components/Button";
 
 const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
 
@@ -45,28 +46,30 @@ export function DatePicker({ value, max, onSelect }: Props) {
         <div>
             {/* Mes y flechas */}
             <div className="mb-2 flex items-center justify-between">
-                <button
-                    type="button"
+                <Button
                     aria-label="Mes anterior"
                     onClick={() => changeMonth(-1)}
-                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-violet-600 transition-colors hover:bg-violet-100"
+                    variant="texto"
+                    size="none"
+                    className="h-9 w-9 justify-center rounded-lg"
                 >
                     <ChevronLeft size={20} />
-                </button>
+                </Button>
 
                 <span className="text-sm font-semibold capitalize text-gray-800">
                     {monthLabel}
                 </span>
 
-                <button
-                    type="button"
+                <Button
                     aria-label="Mes siguiente"
                     disabled={isLastMonth}
                     onClick={() => changeMonth(1)}
-                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-violet-600 transition-colors hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+                    variant="texto"
+                    size="none"
+                    className="h-9 w-9 justify-center rounded-lg"
                 >
                     <ChevronRight size={20} />
-                </button>
+                </Button>
             </div>
 
             {/* Días de la semana */}
@@ -86,21 +89,22 @@ export function DatePicker({ value, max, onSelect }: Props) {
                     const isFuture = key > max;
 
                     return (
-                        <button
+                        <Button
                             key={key}
-                            type="button"
                             disabled={isFuture}
                             onClick={() => onSelect(key)}
-                            className={`mx-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-sm transition-colors disabled:cursor-not-allowed disabled:text-gray-300 ${
+                            variant="libre"
+                            size="none"
+                            className={`mx-auto h-9 w-9 justify-center rounded-full text-sm disabled:text-gray-300 ${
                                 isSelected
                                     ? "bg-violet-600 font-semibold text-white"
                                     : isToday
                                         ? "font-semibold text-violet-600 ring-1 ring-violet-300 hover:bg-violet-100"
-                                        : "text-gray-700 hover:bg-violet-100 disabled:hover:bg-transparent"
+                                        : "text-gray-700 enabled:hover:bg-violet-100"
                             }`}
                         >
                             {Number(key.slice(8))}
-                        </button>
+                        </Button>
                     );
                 })}
             </div>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useCart } from "../hooks/useCart";
 import type { CartItemType } from "../types/cartType";
+import { Button } from "../../../shared/components/Button";
 
 type CartItemProps = {
     product: CartItemType;
@@ -51,14 +52,15 @@ export const CartItem = ({ product }: CartItemProps) => {
                     <div className="flex shrink-0 items-center gap-1">
 
                         {/* Disminuir */}
-                        <button
-                            type="button"
+                        <Button
                             onClick={() => updateQuantity(product.id, "decrement")}
                             aria-label="Disminuir cantidad"
-                            className="touch-manipulation flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-700 shadow-sm transition-all duration-200 active:bg-gray-400 active:text-white active:shadow-inner"
+                            variant="neutro"
+                            size="icono"
+                            className="rounded-xl"
                         >
                             <span className="text-lg font-semibold">−</span>
-                        </button>
+                        </Button>
 
                         {/* Cantidad */}
                         <p className="min-w-[24px] text-center text-base font-semibold text-gray-800">
@@ -66,26 +68,28 @@ export const CartItem = ({ product }: CartItemProps) => {
                         </p>
 
                         {/* Aumentar */}
-                        <button
-                            type="button"
+                        <Button
                             onClick={() => updateQuantity(product.id, "increment")}
                             aria-label="Aumentar cantidad"
-                            className="touch-manipulation flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700 shadow-sm transition-all duration-200 active:bg-violet-600 active:text-white active:shadow-inner"
+                            variant="suave"
+                            size="icono"
+                            className="rounded-xl"
                         >
                             <span className="text-lg font-semibold">+</span>
-                        </button>
+                        </Button>
 
                     </div>
 
                     {/* Eliminar producto */}
-                    <button
-                        type="button"
+                    <Button
                         onClick={handleRemove}
                         aria-label={`Eliminar ${product.name} del carrito`}
-                        className="touch-manipulation flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-200 text-red-700 shadow-sm transition-all duration-200 active:bg-red-600 active:text-white active:shadow-inner"
+                        variant="peligroSuave"
+                        size="icono"
+                        className="rounded-xl"
                     >
                         <Trash2 size={22} strokeWidth={1.8} />
-                    </button>
+                    </Button>
 
                 </div>
             </div>

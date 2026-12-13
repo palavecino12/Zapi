@@ -156,12 +156,12 @@ export function AddProduct() {
                 <Button
                   type="button"
                   variant="secundario"
-                  className="flex-1 md:w-40 md:flex-none md:cursor-pointer"
+                  className="flex-1 md:w-40 md:flex-none"
                   onClick={close}
                 >
                   Cancelar
                 </Button>
-                <Button type="submit" disabled={loading} className="flex-1 md:w-48 md:flex-none md:cursor-pointer">
+                <Button type="submit" disabled={loading} className="flex-1 md:w-48 md:flex-none">
                   Almacenar
                 </Button>
               </div>

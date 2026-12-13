@@ -1,6 +1,7 @@
 
 import { RotateCcw } from "lucide-react";
 import type { Product } from "../types/productType";
+import { Button } from "../../../shared/components/Button";
 
 interface InactiveProductItemProps {
     product: Product;
@@ -31,15 +32,16 @@ export function InactiveProductItem({ product, onActivate }: InactiveProductItem
                 {/* Acción: restaurar */}
                 <div className="flex shrink-0 gap-1 md:flex-col md:justify-center md:gap-2 md:border-l md:border-gray-100 md:pl-3">
 
-                    <button
-                        type="button"
+                    <Button
                         onClick={() => onActivate(product.code)}
                         title="Restaurar producto"
                         aria-label={`Restaurar ${product.name}`}
-                        className="rounded-xl bg-violet-100 p-2 text-violet-700 shadow-sm transition-all duration-200 hover:bg-violet-200 hover:shadow-md md:hover:scale-105 active:scale-95 active:bg-violet-600 active:text-white md:p-2.5 md:cursor-pointer"
+                        variant="suave"
+                        size="accion"
+                        className="md:hover:scale-105"
                     >
                         <RotateCcw size={22} strokeWidth={1.8} />
-                    </button>
+                    </Button>
 
                 </div>
             </div>

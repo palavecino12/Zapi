@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { useAuth } from "../../features/auth/hooks/useAuth";
+import { Button } from "./Button";
 
 type Props = {
     desktop?: boolean;
@@ -41,23 +42,19 @@ export default function AdminUserMenu({ desktop = false }: Props) {
 
     return (
         <div ref={menuRef} className="relative flex shrink-0 justify-end">
-            <button
-                type="button"
+            <Button
                 onClick={() => setMenuOpen(!menuOpen)}
-                className={`
-                    flex items-center justify-center rounded-full
-                    bg-violet-100 font-bold text-violet-700
-                    transition hover:bg-violet-200
-                    ${desktop
-                        ? "h-12 w-12 border border-violet-200 bg-white text-xl shadow-lg hover:bg-violet-50"
-                        : "h-10 w-10 text-xl"
-                    }
-                `}
                 aria-label="Opciones de usuario"
                 aria-expanded={menuOpen}
+                variant="libre"
+                size="none"
+                className={`justify-center rounded-full text-xl font-bold text-violet-700 ${desktop
+                    ? "h-12 w-12 border border-violet-200 bg-white shadow-lg hover:bg-violet-50"
+                    : "h-10 w-10 bg-violet-100 hover:bg-violet-200"
+                }`}
             >
                 {initial}
-            </button>
+            </Button>
 
             {menuOpen && (
                 <div className="absolute right-0 top-14 z-[70] w-56 overflow-hidden rounded-xl border border-violet-100 bg-white shadow-lg">
@@ -70,14 +67,15 @@ export default function AdminUserMenu({ desktop = false }: Props) {
                         </p>
                     </div>
 
-                    <button
-                        type="button"
+                    <Button
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-2 px-5 py-4 text-base font-medium text-red-600 transition hover:bg-red-50"
+                        variant="libre"
+                        size="none"
+                        className="w-full px-5 py-4 text-base font-medium text-red-600 hover:bg-red-50"
                     >
                         <LogOut size={20} />
                         Cerrar sesión
-                    </button>
+                    </Button>
                 </div>
             )}
         </div>
