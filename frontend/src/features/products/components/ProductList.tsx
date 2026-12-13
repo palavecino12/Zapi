@@ -15,7 +15,7 @@ export const ProductList = ({
     emptyMessage = "No se encontraron productos."
 }: ProductListProps) => {
     return (
-        <div className="grid w-full grid-cols-1 gap-2 md:grid-cols-2 md:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid w-full grid-cols-1 md:grid-cols-2 md:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
             {products.length > 0 ? (
                 products.map((product) => (
                     <div key={product.id} className="min-w-0">

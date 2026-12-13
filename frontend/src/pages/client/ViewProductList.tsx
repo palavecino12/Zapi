@@ -46,7 +46,7 @@ export const ViewProductList = () => {
                     </div>
 
                     {/* Lista de productos */}
-                    <div className="flex-1 overflow-y-auto">
+                    <div className="flex-1 overflow-y-auto mt-2">
                         {loading ? (
                             <ProductListSkeleton />
                         ) : (
